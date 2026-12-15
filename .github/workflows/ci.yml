@@ -11,12 +11,14 @@ permissions:
 
 jobs:
   test:
-    name: ${{ matrix.os }} · Python 3.13
+    name: ${{ matrix.os }} - Python 3.13
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+
     runs-on: ${{ matrix.os }}
+
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -50,12 +52,12 @@ jobs:
         run: python -m pip check
 
       - name: Check CLI branding with Windows legacy encoding
-      if: runner.os == 'Windows'
-      env:
-        PYTHONIOENCODING: cp1252
-      run: pokuai --version
+        if: runner.os == 'Windows'
+        env:
+          PYTHONIOENCODING: cp1252
+        run: pokuai --version
 
-    - name: Check CLI version and help
+      - name: Check CLI version and help
         run: |
           pokuai --version
           pokuai smartcut --help
