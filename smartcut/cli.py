@@ -10,30 +10,49 @@ import sys
 
 
 def _show_branding() -> None:
-    """Show PokuAI attribution before each CLI command."""
+    """Print the PokuAI banner without assuming a UTF-8 console."""
     if os.getenv("POKUAI_NO_BANNER", "").strip().lower() in {"1", "true", "yes", "on"}:
         return
 
-    use_color = (
-        hasattr(sys.stdout, "isatty")
-        and sys.stdout.isatty()
-        and "NO_COLOR" not in os.environ
-        and os.getenv("TERM", "") != "dumb"
+    unicode_lines = (
+        "╭────────────────────────────────────────────────────────╮",
+        "│ PokuAI · AI VIDEO ENGINE",
+        "│ Developed by John Elius Ndunguru",
+        "│ From ProgrammingTz",
+        "│ Website: https://pokuai.online",
+        "╰────────────────────────────────────────────────────────╯",
     )
-    if use_color:
-        cyan, blue, yellow, magenta, bold, reset = (
-            "\033[96m", "\033[94m", "\033[93m",
-            "\033[95m", "\033[1m", "\033[0m"
-        )
-    else:
-        cyan = blue = yellow = magenta = bold = reset = ""
+    ascii_lines = (
+        "+--------------------------------------------------------+",
+        "| PokuAI - AI VIDEO ENGINE",
+        "| Developed by John Elius Ndunguru",
+        "| From ProgrammingTz",
+        "| Website: https://pokuai.online",
+        "+--------------------------------------------------------+",
+    )
 
-    print(f"{cyan}╭────────────────────────────────────────────────────────╮{reset}")
-    print(f"{cyan}│{reset} {bold}PokuAI{reset} {blue}· AI VIDEO ENGINE{reset}")
-    print(f"{cyan}│{reset} Developed by {yellow}John Elius Ndunguru{reset}")
-    print(f"{cyan}│{reset} From {magenta}ProgrammingTz{reset}")
-    print(f"{cyan}│{reset} Website: {blue}https://pokuai.online{reset}")
-    print(f"{cyan}╰────────────────────────────────────────────────────────╯{reset}")
+    stream = sys.stdout
+    encoding = getattr(stream, "encoding", None) or "utf-8"
+    try:
+        "\n".join(unicode_lines).encode(encoding)
+        lines = unicode_lines
+    except (LookupError, UnicodeEncodeError):
+        # Windows runners and older consoles may use cp1252/cp437. Keep the
+        # branding visible with an ASCII-only banner instead of crashing CLI.
+        lines = ascii_lines
+
+    is_tty = bool(getattr(stream, "isatty", lambda: False)())
+    use_color = is_tty and not os.getenv("NO_COLOR")
+    cyan = "\033[96m" if use_color else ""
+    reset = "\033[0m" if use_color else ""
+    output = "\n".join(lines)
+    try:
+        stream.write(f"{cyan}{output}{reset}\n")
+    except UnicodeEncodeError:
+        # Defensive fallback for streams whose advertised encoding is wrong.
+        ascii_output = "\n".join(ascii_lines)
+        stream.write(f"{cyan}{ascii_output}{reset}\n")
+
 
 def _version() -> str:
     try:
