@@ -1,0 +1,9 @@
+# Versions intentionally bounded where the original Colab notebook required compatibility.
+yt-dlp>=2025.1.0
+faster-whisper>=1.1.0
+av<19
+google-genai>=1.0.0
+requests>=2.32.0
+python-dotenv>=1.0.1
+mediapipe>=1.2.3,<1.3; platform_system != "Darwin" or platform_machine == "arm64"
+Pillow>=10.0.0

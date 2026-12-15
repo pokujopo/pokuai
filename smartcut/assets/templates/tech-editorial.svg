@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 960">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#071c43"/><stop offset=".6" stop-color="#075b91"/><stop offset="1" stop-color="#07162e"/></linearGradient>
+ <linearGradient id="cyan" x2="1"><stop stop-color="#00d9ef"/><stop offset="1" stop-color="#0879df"/></linearGradient>
+</defs>
+<rect width="540" height="960" fill="url(#bg)"/>
+<g fill="none" stroke="#43d8ff" opacity=".28" stroke-width="3">
+ <path d="M0 210H120L155 245H230M350 100H460V195H540M0 510H85V470H145M400 470H490V530H540"/>
+ <circle cx="120" cy="210" r="8" fill="#43d8ff"/><circle cx="460" cy="195" r="8" fill="#43d8ff"/>
+ <circle cx="145" cy="470" r="8" fill="#43d8ff"/><circle cx="490" cy="530" r="8" fill="#43d8ff"/>
+</g>
+<circle cx="280" cy="330" r="190" fill="#1bc9f0" opacity=".14"/>
+<path d="M70 720Q95 520 270 520Q445 520 470 720V790H70Z" fill="#063c75"/>
+<path d="M215 545L270 635L325 545L350 790H190Z" fill="#09274b"/>
+<rect x="246" y="455" width="50" height="100" rx="18" fill="#985b43"/>
+<ellipse cx="270" cy="350" rx="91" ry="119" fill="#a76c51"/>
+<path d="M178 347Q166 213 270 210Q375 214 364 350L347 286Q310 260 270 275Q220 260 192 309Z" fill="#15191f"/>
+<ellipse cx="238" cy="360" rx="7" ry="5" fill="#17151a"/><ellipse cx="302" cy="360" rx="7" ry="5" fill="#17151a"/>
+<path d="M258 407Q270 416 282 407" stroke="#613d32" stroke-width="5" fill="none" stroke-linecap="round"/>
+<rect x="25" y="38" width="165" height="46" rx="5" fill="#00a9d1"/>
+<text x="45" y="68" fill="#03172b" font-family="Arial" font-size="21" font-weight="bold" letter-spacing="2">TECH BRIEF</text>
+<rect x="0" y="690" width="540" height="12" fill="url(#cyan)"/>
+<rect x="0" y="702" width="540" height="132" fill="#061a32" opacity=".97"/>
+<text x="28" y="742" fill="#31daf3" font-family="Arial" font-size="20" font-weight="bold">TEKNOLOJIA</text>
+<text x="28" y="787" fill="white" font-family="Arial" font-size="32" font-weight="bold">INABADILISHA DUNIA</text>
+<text x="28" y="817" fill="#a9dff2" font-family="Arial" font-size="17">Digital future • Innovation • AI</text>
+<text x="28" y="915" fill="#66e5fa" opacity=".9" font-family="Arial" font-size="18" letter-spacing="3">YOUR BRAND / TECH EDITORIAL</text>
+</svg>

@@ -1,0 +1,69 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Build/package output
+build/
+dist/
+*.egg-info/
+.eggs/
+.wheels/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Runtime data: source videos, jobs, temporary workspaces and generated outputs
+work/
+outputs/
+*.log
+*.tmp
+
+# Local caches
+.cache/
+.cache-*/
+.huggingface/
+
+# Local archives/backups and test assets
+pokuai_smartcut_source.tar.gz
+*.backup.*
+*.bak
+
+# Operating system/editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+# Temporary migration scripts and local recovery backups
+.pokuai-*-backup-*/
+*backup*/
+*.backup.*
+*.bak
+*.bak-*
+*.bak.*
+pokuai_*_patch.py
+pokuai_*_patch.sh
+pokuai_standalone_migration.py
+
+# Local distribution archives
+*.tar.gz
+*.zip
+*.whl
+
+# All temporary PokuAI development patch scripts
+pokuai_*_patch*.py

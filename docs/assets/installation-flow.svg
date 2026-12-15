@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="700" viewBox="0 0 1100 700" role="img" aria-labelledby="title desc">
+<title id="title">PokuAI installation flow</title><desc id="desc">Linux and Windows prerequisites, storage preflight, Python virtual environment, package installation, CLI path setup, and doctor verification.</desc>
+<defs><style>.bg{fill:#0b1220}.b{fill:#142238;stroke:#5b789c;stroke-width:2}.g{fill:#193329;stroke:#4c9b83;stroke-width:2}.t{font:600 20px Arial;fill:#f8fafc}.s{font:16px Arial;fill:#cbd5e1}.h{font:700 30px Arial;fill:#f8fafc}.a{stroke:#91acd0;stroke-width:3;fill:none;marker-end:url(#m)}</style><marker id="m" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L9 3L0 6Z" fill="#91acd0"/></marker></defs>
+<rect class="bg" width="1100" height="700" rx="24"/><text class="h" x="55" y="58">PokuAI · Installation flow</text>
+<rect class="b" x="360" y="95" width="380" height="78" rx="14"/><text class="t" x="550" y="126" text-anchor="middle">Choose operating system</text><text class="s" x="550" y="151" text-anchor="middle">Linux or Windows x64</text>
+<path class="a" d="M550 173V210H275V245M550 210H825V245"/>
+<rect class="b" x="90" y="245" width="370" height="95" rx="14"/><text class="t" x="275" y="282" text-anchor="middle">Linux prerequisites</text><text class="s" x="275" y="310" text-anchor="middle">Python 3.11–3.14 · FFmpeg · FFprobe</text>
+<rect class="b" x="640" y="245" width="370" height="95" rx="14"/><text class="t" x="825" y="282" text-anchor="middle">Windows prerequisites</text><text class="s" x="825" y="310" text-anchor="middle">Python x64 · FFmpeg · FFprobe · PowerShell</text>
+<path class="a" d="M275 340V385H550V415M825 340V385H550"/>
+<rect class="g" x="345" y="415" width="410" height="90" rx="14"/><text class="t" x="550" y="451" text-anchor="middle">Storage preflight</text><text class="s" x="550" y="478" text-anchor="middle">5 GiB minimum · 8 GiB recommended</text>
+<path class="a" d="M550 505V535"/><rect class="b" x="345" y="535" width="410" height="70" rx="14"/><text class="t" x="550" y="578" text-anchor="middle">Create venv + install dependencies</text>
+<path class="a" d="M550 605V625"/><rect class="g" x="345" y="625" width="410" height="58" rx="14"/><text class="t" x="550" y="661" text-anchor="middle">CLI PATH + pokuai doctor</text>
+</svg>

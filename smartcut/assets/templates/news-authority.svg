@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 960">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#081a35"/><stop offset="1" stop-color="#163d69"/></linearGradient>
+ <linearGradient id="red" x2="1"><stop stop-color="#c6192e"/><stop offset="1" stop-color="#f04438"/></linearGradient>
+ <linearGradient id="suit" x2="1" y2="1"><stop stop-color="#bd172b"/><stop offset="1" stop-color="#640c20"/></linearGradient>
+</defs>
+<rect width="540" height="960" fill="url(#bg)"/>
+<g opacity=".2" fill="#80b6e9">
+ <rect x="25" y="110" width="130" height="180"/><rect x="175" y="110" width="160" height="180"/><rect x="355" y="110" width="155" height="180"/>
+ <path d="M25 310H510M25 330H510M25 350H510"/>
+</g>
+<circle cx="270" cy="390" r="155" fill="#4a83b8" opacity=".13"/>
+<path d="M92 700Q115 525 270 520Q425 525 448 700V790H92Z" fill="url(#suit)"/>
+<path d="M220 535L270 635L320 535L300 790H240Z" fill="#111c2c"/>
+<rect x="245" y="455" width="50" height="100" rx="18" fill="#8f513b"/>
+<ellipse cx="270" cy="355" rx="91" ry="120" fill="#a9684b"/>
+<path d="M178 358Q166 210 270 210Q377 214 365 358L346 293Q307 258 260 274Q221 265 191 310Z" fill="#17151a"/>
+<path d="M195 385Q205 470 270 473Q337 470 345 385Q337 510 270 510Q202 500 195 385Z" fill="#17151a"/>
+<ellipse cx="238" cy="366" rx="7" ry="5" fill="#171217"/><ellipse cx="302" cy="366" rx="7" ry="5" fill="#171217"/>
+<path d="M258 410Q270 420 282 410" fill="none" stroke="#603629" stroke-width="5" stroke-linecap="round"/>
+<rect x="24" y="38" width="175" height="43" rx="5" fill="#e22c3a"/>
+<text x="43" y="67" fill="white" font-family="Arial" font-size="22" font-weight="bold" letter-spacing="2">LIVE NEWS</text>
+<rect x="0" y="690" width="540" height="14" fill="#e52b39"/>
+<rect x="0" y="704" width="540" height="76" fill="#f7f8fa"/>
+<text x="28" y="739" fill="#c41d2d" font-family="Arial" font-size="20" font-weight="bold">BREAKING NEWS</text>
+<text x="28" y="766" fill="#101b2b" font-family="Arial" font-size="29" font-weight="900">HABARI KUBWA</text>
+<rect x="0" y="780" width="540" height="55" fill="#0a1424"/>
+<text x="28" y="815" fill="white" font-family="Arial" font-size="18">Taarifa muhimu • LIVE UPDATE</text>
+<path d="M0 835H540V850H0Z" fill="#e52b39"/>
+<text x="28" y="915" fill="white" opacity=".75" font-family="Arial" font-size="18" letter-spacing="3">YOUR BRAND / NEWS AUTHORITY</text>
+</svg>

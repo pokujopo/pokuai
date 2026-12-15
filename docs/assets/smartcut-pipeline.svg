@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc">
+<title id="title">PokuAI SmartCut pipeline</title><desc id="desc">A local source video is probed, transcribed, analyzed for speech highlights, rendered with captions, and saved with a manifest.</desc>
+<defs><style>.bg{fill:#0b1220}.n{fill:#142238;stroke:#5b789c;stroke-width:2}.opt{fill:#193329;stroke:#4c9b83;stroke-width:2;stroke-dasharray:7 5}.t{font:600 19px Arial;fill:#f8fafc}.s{font:15px Arial;fill:#cbd5e1}.h{font:700 30px Arial;fill:#f8fafc}.a{stroke:#91acd0;stroke-width:3;fill:none;marker-end:url(#m)}.ao{stroke:#55b99b;stroke-width:3;fill:none;stroke-dasharray:7 5;marker-end:url(#mg)}</style><marker id="m" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L9 3L0 6Z" fill="#91acd0"/></marker><marker id="mg" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L9 3L0 6Z" fill="#55b99b"/></marker></defs>
+<rect class="bg" width="1200" height="500" rx="24"/><text class="h" x="55" y="60">PokuAI · SmartCut processing pipeline</text>
+<rect class="n" x="45" y="180" width="160" height="110" rx="14"/><text class="t" x="125" y="222" text-anchor="middle">Input video</text><text class="s" x="125" y="250" text-anchor="middle">Local file</text>
+<rect class="n" x="255" y="180" width="160" height="110" rx="14"/><text class="t" x="335" y="222" text-anchor="middle">Media probe</text><text class="s" x="335" y="250" text-anchor="middle">FFmpeg / FFprobe</text>
+<rect class="n" x="465" y="180" width="160" height="110" rx="14"/><text class="t" x="545" y="222" text-anchor="middle">Transcription</text><text class="s" x="545" y="250" text-anchor="middle">Faster-Whisper</text>
+<rect class="n" x="675" y="180" width="160" height="110" rx="14"/><text class="t" x="755" y="222" text-anchor="middle">Highlights</text><text class="s" x="755" y="250" text-anchor="middle">Local fallback</text>
+<rect class="n" x="885" y="180" width="130" height="110" rx="14"/><text class="t" x="950" y="222" text-anchor="middle">Render</text><text class="s" x="950" y="250" text-anchor="middle">FFmpeg</text>
+<rect class="n" x="1060" y="180" width="110" height="110" rx="14"/><text class="t" x="1115" y="222" text-anchor="middle">Output</text><text class="s" x="1115" y="250" text-anchor="middle">MP4 + JSON</text>
+<path class="a" d="M205 235H255M415 235H465M625 235H675M835 235H885M1015 235H1060"/>
+<rect class="opt" x="665" y="355" width="180" height="75" rx="14"/><text class="t" x="755" y="385" text-anchor="middle">Optional Gemini</text><text class="s" x="755" y="409" text-anchor="middle">Metadata assistance</text><path class="ao" d="M755 355V290"/>
+<text class="s" x="55" y="465">Speech detection, language confidence, and clip count depend on the source audio and model settings.</text>
+</svg>

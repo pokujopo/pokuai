@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 960">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#39495a"/><stop offset=".55" stop-color="#d49a63"/><stop offset="1" stop-color="#202a30"/></linearGradient>
+ <linearGradient id="gold" x2="1"><stop stop-color="#b17b32"/><stop offset="1" stop-color="#f0c27a"/></linearGradient>
+</defs>
+<rect width="540" height="960" fill="url(#sky)"/>
+<circle cx="390" cy="260" r="120" fill="#f5d0a0" opacity=".43"/>
+<path d="M0 500L130 330L220 450L330 280L540 490V730H0Z" fill="#414b4b" opacity=".75"/>
+<path d="M0 570L150 420L260 550L405 390L540 560V760H0Z" fill="#253c3b" opacity=".92"/>
+<path d="M0 665Q110 580 220 670T540 650V820H0Z" fill="#172b27"/>
+<path d="M115 780Q130 545 270 535Q412 545 430 780Z" fill="#313b39"/>
+<rect x="245" y="450" width="52" height="115" rx="18" fill="#87563f"/>
+<ellipse cx="270" cy="350" rx="88" ry="116" fill="#9f6b50"/>
+<path d="M180 345Q171 218 270 215Q371 218 360 345L345 285Q310 257 270 274Q218 257 192 307Z" fill="#191719"/>
+<ellipse cx="239" cy="358" rx="7" ry="5" fill="#191719"/><ellipse cx="301" cy="358" rx="7" ry="5" fill="#191719"/>
+<path d="M257 405Q270 415 283 405" stroke="#5b382e" stroke-width="5" fill="none" stroke-linecap="round"/>
+<rect x="25" y="38" width="200" height="44" rx="4" fill="#17231f" opacity=".9"/>
+<text x="45" y="67" fill="#f1c277" font-family="Arial" font-size="20" font-weight="bold" letter-spacing="2">DOCUMENTARY</text>
+<rect x="0" y="700" width="540" height="136" fill="#101b19" opacity=".94"/>
+<rect x="0" y="700" width="9" height="136" fill="url(#gold)"/>
+<text x="30" y="746" fill="#edc27e" font-family="Arial" font-size="20" font-weight="bold">HISTORIA YETU</text>
+<text x="30" y="790" fill="white" font-family="Arial" font-size="32" font-weight="bold">SAUTI ZA MAISHA</text>
+<text x="30" y="820" fill="#cbd1cb" font-family="Arial" font-size="17">People • Places • Stories</text>
+<text x="28" y="915" fill="#e9c27c" opacity=".9" font-family="Arial" font-size="18" letter-spacing="3">YOUR BRAND / DOCUMENTARY</text>
+</svg>
