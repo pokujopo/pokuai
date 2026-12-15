@@ -10,8 +10,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: github-pages
@@ -21,6 +19,9 @@ jobs:
   build:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -28,52 +29,120 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
-      - name: Prepare website and release manifest
+      - name: Prepare website and verified release manifest
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          test -f site/index.html
+          test -s site/index.html
           mkdir -p site/assets/diagrams site/releases
           cp docs/assets/*.svg site/assets/diagrams/
           touch site/.nojekyll
 
           TAG="$(gh release view --repo pokujopo/pokuai --json tagName --jq .tagName)"
           test -n "$TAG"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid PokuAI release tag: $TAG" >&2
+            exit 1
+          fi
+
+          ASSET_DIR="$RUNNER_TEMP/pokuai-release-assets"
+          RELEASE_INFO="$RUNNER_TEMP/pokuai-release-info.json"
+          mkdir -p "$ASSET_DIR"
           gh release download "$TAG" \
             --repo pokujopo/pokuai \
-            --pattern latest.json \
-            --dir site/releases \
+            --pattern '*.whl' \
+            --pattern SHA256SUMS.txt \
+            --dir "$ASSET_DIR" \
             --clobber
+          gh release view "$TAG" --repo pokujopo/pokuai \
+            --json tagName,publishedAt,name,body > "$RELEASE_INFO"
 
-          python - <<'PY'
+          RELEASE_TAG="$TAG" ASSET_DIR="$ASSET_DIR" RELEASE_INFO="$RELEASE_INFO" python - <<'PY'
+          import datetime
+          import hashlib
           import json
+          import os
           import re
+          from email.parser import BytesParser
           from pathlib import Path
-          from urllib.parse import urlparse
+          from urllib.parse import quote
+          from zipfile import ZipFile
 
+          tag = os.environ["RELEASE_TAG"]
+          version = tag[1:]
+          asset_dir = Path(os.environ["ASSET_DIR"])
+          wheel_files = sorted(asset_dir.glob("*.whl"))
+          if len(wheel_files) != 1:
+              raise SystemExit(f"Expected exactly one wheel in {tag}; found {len(wheel_files)}")
+          wheel = wheel_files[0]
+          if not wheel.name.startswith("pokuai_engine-") or f"-{version}-" not in wheel.name:
+              raise SystemExit(f"Wheel filename does not match release version {version}: {wheel.name}")
+
+          sums_path = asset_dir / "SHA256SUMS.txt"
+          if not sums_path.is_file():
+              raise SystemExit("Release asset SHA256SUMS.txt is missing")
+          checksum_entries = {}
+          for line in sums_path.read_text(encoding="utf-8").splitlines():
+              if not line.strip():
+                  continue
+              parts = line.strip().split(maxsplit=1)
+              if len(parts) != 2:
+                  raise SystemExit("Malformed SHA256SUMS.txt entry")
+              digest, filename = parts
+              checksum_entries[Path(filename.lstrip("* ").strip()).name] = digest.lower()
+          expected = checksum_entries.get(wheel.name, "")
+          if not re.fullmatch(r"[0-9a-f]{64}", expected):
+              raise SystemExit("Wheel SHA-256 is missing or invalid in SHA256SUMS.txt")
+          actual = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          if actual != expected:
+              raise SystemExit("Downloaded wheel SHA-256 does not match SHA256SUMS.txt")
+
+          with ZipFile(wheel) as archive:
+              metadata_files = [n for n in archive.namelist() if n.endswith(".dist-info/METADATA")]
+              if len(metadata_files) != 1:
+                  raise SystemExit("Wheel must contain exactly one dist-info/METADATA")
+              metadata = BytesParser().parsebytes(archive.read(metadata_files[0]))
+              if (metadata.get("Name") or "").lower().replace("_", "-") != "pokuai-engine":
+                  raise SystemExit("Wheel package name is not pokuai-engine")
+              if metadata.get("Version") != version:
+                  raise SystemExit("Wheel metadata version does not match release tag")
+
+          release_info = json.loads(Path(os.environ["RELEASE_INFO"]).read_text(encoding="utf-8"))
+          if release_info.get("tagName") != tag:
+              raise SystemExit("GitHub release metadata tag does not match selected tag")
+          published_at = release_info.get("publishedAt") or datetime.datetime.now(
+              datetime.timezone.utc
+          ).isoformat().replace("+00:00", "Z")
+          notes = release_info.get("body") or release_info.get("name") or f"PokuAI {version}"
+          wheel_url = (
+              "https://github.com/pokujopo/pokuai/releases/download/"
+              + tag + "/" + quote(wheel.name)
+          )
+          manifest = {
+              "version": version,
+              "published_at": published_at,
+              "release_notes": notes[:4000],
+              "wheel_url": wheel_url,
+              "sha256": actual,
+          }
           manifest_path = Path("site/releases/latest.json")
-          data = json.loads(manifest_path.read_text(encoding="utf-8"))
-          version = data.get("version")
-          if not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+", version):
-              raise SystemExit("Invalid release version in latest.json")
-
-          wheel_url = data.get("wheel_url")
-          parsed = urlparse(wheel_url if isinstance(wheel_url, str) else "")
-          expected_prefix = f"/pokujopo/pokuai/releases/download/v{version}/"
-          if parsed.scheme != "https" or parsed.netloc != "github.com":
-              raise SystemExit("Release wheel must use official GitHub HTTPS URL")
-          if not parsed.path.startswith(expected_prefix) or not parsed.path.endswith(".whl"):
-              raise SystemExit("Release wheel URL does not match the official tag/version")
-          if not isinstance(data.get("sha256"), str) or not re.fullmatch(r"[0-9a-fA-F]{64}", data["sha256"]):
-              raise SystemExit("Invalid SHA-256 in latest.json")
-          print(f"[PASS] Pages manifest validated for PokuAI {version}")
+          manifest_path.parent.mkdir(parents=True, exist_ok=True)
+          manifest_path.write_text(
+              json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+          print(f"[PASS] PokuAI {version} release manifest generated")
+          print(f"[PASS] Wheel metadata: pokuai-engine {version} / MIT")
+          print(f"[PASS] SHA256 verified: {actual}")
+          print(f"[PASS] GitHub wheel URL: {wheel_url}")
+          print(f"[PASS] Manifest: {manifest_path}")
           PY
 
           test -s site/index.html
           test -s site/releases/latest.json
-          echo "[PASS] Website and release manifest are ready for Pages upload."
+          echo "[PASS] Website and verified release manifest are ready for Pages upload."
 
       - name: Upload GitHub Pages artifact
         id: pages_artifact
@@ -95,6 +164,9 @@ jobs:
     needs: build
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

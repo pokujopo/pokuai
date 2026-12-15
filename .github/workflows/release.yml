@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   release:
-    name: Build wheel, checksum, and update manifest
+    name: Build wheel, checksum, and publish release
     runs-on: ubuntu-latest
     steps:
       - name: Check out tagged source
@@ -21,57 +21,63 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Build wheel
+      - name: Build and verify wheel
         shell: bash
         run: |
           set -euo pipefail
           python -m pip install --upgrade build
           python -m build --wheel
           VERSION="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
-          TAG="${GITHUB_REF_NAME#v}"
-          if [[ "$VERSION" != "$TAG" ]]; then
-            echo "Tag version ($TAG) does not match pyproject version ($VERSION)." >&2
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          if [[ "$VERSION" != "$TAG_VERSION" ]]; then
+            echo "Tag version ($TAG_VERSION) does not match pyproject version ($VERSION)." >&2
             exit 1
           fi
-          WHEEL="$(find dist -maxdepth 1 -name '*.whl' -type f -printf '%f\n' | head -1)"
-          test -n "$WHEEL"
+          mapfile -t WHEELS < <(find dist -maxdepth 1 -type f -name '*.whl' -printf '%f\n')
+          if [[ "${#WHEELS[@]}" -ne 1 ]]; then
+            echo "Expected exactly one wheel; found ${#WHEELS[@]}" >&2
+            exit 1
+          fi
+          WHEEL="${WHEELS[0]}"
+          EXPECTED_VERSION="$VERSION" WHEEL_PATH="dist/$WHEEL" python - <<'PY'
+          import os
+          from email.parser import BytesParser
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          with ZipFile(Path(os.environ["WHEEL_PATH"])) as archive:
+              entries = [n for n in archive.namelist() if n.endswith(".dist-info/METADATA")]
+              if len(entries) != 1:
+                  raise SystemExit("Wheel must contain exactly one METADATA file")
+              metadata = BytesParser().parsebytes(archive.read(entries[0]))
+              if (metadata.get("Name") or "").lower().replace("_", "-") != "pokuai-engine":
+                  raise SystemExit("Unexpected wheel package name")
+              if metadata.get("Version") != os.environ["EXPECTED_VERSION"]:
+                  raise SystemExit("Wheel metadata version mismatch")
+              if metadata.get("License-Expression") != "MIT":
+                  raise SystemExit("Wheel does not declare MIT license expression")
+          print("[PASS] Wheel metadata, version, and MIT license")
+          PY
           SHA256="$(sha256sum "dist/$WHEEL" | awk '{print $1}')"
           printf '%s  %s\n' "$SHA256" "$WHEEL" > dist/SHA256SUMS.txt
-          VERSION="$VERSION" WHEEL="$WHEEL" SHA256="$SHA256" python - <<'PY'
-          import datetime, json, os
-          payload = {
-              "version": os.environ["VERSION"],
-              "published_at": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"),
-              "release_notes": "See the PokuAI GitHub release notes.",
-              "wheel_url": "https://github.com/pokujopo/pokuai/releases/download/v" + os.environ["VERSION"] + "/" + os.environ["WHEEL"],
-              "sha256": os.environ["SHA256"],
-          }
-          with open("dist/latest.json", "w", encoding="utf-8") as f:
-              json.dump(payload, f, indent=2)
-              f.write("\n")
-          PY
+          echo "[PASS] Built $WHEEL"
+          echo "[PASS] SHA256 $SHA256"
 
-      - name: Verify release manifest and wheel checksum
+      - name: Verify release assets
         run: |
-          python - <<'PY'
-          import hashlib, json, pathlib, re
-          manifest = json.loads(pathlib.Path("dist/latest.json").read_text())
-          wheel_url = manifest["wheel_url"]
-          wheel_name = wheel_url.rsplit("/", 1)[-1]
-          wheel = pathlib.Path("dist") / wheel_name
-          assert wheel.is_file(), f"Manifest wheel missing from dist: {wheel_name}"
-          assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"])
-          assert re.fullmatch(r"[0-9a-f]{64}", manifest["sha256"])
-          assert hashlib.sha256(wheel.read_bytes()).hexdigest() == manifest["sha256"]
-          assert wheel_url.startswith("https://github.com/pokujopo/pokuai/releases/download/v" + manifest["version"] + "/")
-          print("Release manifest and SHA-256: PASS")
-          PY
+          set -euo pipefail
+          test "$(find dist -maxdepth 1 -type f -name '*.whl' | wc -l)" -eq 1
+          test -s dist/SHA256SUMS.txt
+          (cd dist && sha256sum --check SHA256SUMS.txt)
+          echo "[PASS] Release wheel and SHA256SUMS are ready."
 
       - name: Create GitHub Release and attach assets
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.whl dist/SHA256SUMS.txt dist/latest.json \
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" dist/*.whl dist/SHA256SUMS.txt \
             --verify-tag \
             --title "PokuAI ${GITHUB_REF_NAME#v}" \
             --generate-notes
