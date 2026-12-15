@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="title desc">
+<title id="title">PokuAI mark</title><desc id="desc">A custom P-shaped editing frame with a forward cut.</desc>
+<path d="M17 82V18h34c22 0 35 12 35 31S73 80 51 80H36V64h14c12 0 18-5 18-15s-6-15-18-15H34v48H17Z" fill="#c9f36b"/>
+<path d="m57 18 26 0-26 27H41l16-27Z" fill="#090d0a"/>
+<path d="M53 53 85 82H62L40 62l13-9Z" fill="#7ce2cd"/>
+</svg>
