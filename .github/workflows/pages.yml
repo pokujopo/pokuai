@@ -15,53 +15,92 @@ permissions:
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Prepare website and release manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f site/index.html
+          mkdir -p site/assets/diagrams site/releases
+          cp docs/assets/*.svg site/assets/diagrams/
+          touch site/.nojekyll
+
+          TAG="$(gh release view --repo pokujopo/pokuai --json tagName --jq .tagName)"
+          test -n "$TAG"
+          gh release download "$TAG" \
+            --repo pokujopo/pokuai \
+            --pattern latest.json \
+            --dir site/releases \
+            --clobber
+
+          python - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+          from urllib.parse import urlparse
+
+          manifest_path = Path("site/releases/latest.json")
+          data = json.loads(manifest_path.read_text(encoding="utf-8"))
+          version = data.get("version")
+          if not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+", version):
+              raise SystemExit("Invalid release version in latest.json")
+
+          wheel_url = data.get("wheel_url")
+          parsed = urlparse(wheel_url if isinstance(wheel_url, str) else "")
+          expected_prefix = f"/pokujopo/pokuai/releases/download/v{version}/"
+          if parsed.scheme != "https" or parsed.netloc != "github.com":
+              raise SystemExit("Release wheel must use official GitHub HTTPS URL")
+          if not parsed.path.startswith(expected_prefix) or not parsed.path.endswith(".whl"):
+              raise SystemExit("Release wheel URL does not match the official tag/version")
+          if not isinstance(data.get("sha256"), str) or not re.fullmatch(r"[0-9a-fA-F]{64}", data["sha256"]):
+              raise SystemExit("Invalid SHA-256 in latest.json")
+          print(f"[PASS] Pages manifest validated for PokuAI {version}")
+          PY
+
+          test -s site/index.html
+          test -s site/releases/latest.json
+          echo "[PASS] Website and release manifest are ready for Pages upload."
+
+      - name: Upload GitHub Pages artifact
+        id: pages_artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages
+          path: site
+          retention-days: 1
+          include-hidden-files: true
+
+      - name: Verify uploaded Pages artifact
+        env:
+          ARTIFACT_ID: ${{ steps.pages_artifact.outputs.artifact_id }}
+        run: |
+          test -n "$ARTIFACT_ID"
+          echo "[PASS] Uploaded github-pages artifact ID: $ARTIFACT_ID"
+
   deploy:
+    needs: build
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out source
-        uses: actions/checkout@v7
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Prepare website and release manifest
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          set -euo pipefail
-          mkdir -p site/assets/diagrams site/releases
-          cp docs/assets/*.svg site/assets/diagrams/
-          touch site/.nojekyll
-          if [[ "$EVENT_NAME" == "workflow_run" ]]; then
-            TAG="$(gh release view --repo pokujopo/pokuai --json tagName --jq .tagName)"
-            gh release download "$TAG" --repo pokujopo/pokuai --pattern latest.json --dir site/releases
-            python - <<'PY'
-          import json, pathlib, re
-          p = pathlib.Path("site/releases/latest.json")
-          d = json.loads(p.read_text(encoding="utf-8"))
-          assert re.fullmatch(r"\d+\.\d+\.\d+", d["version"])
-          assert d["wheel_url"].startswith(
-              "https://github.com/pokujopo/pokuai/releases/download/v" + d["version"] + "/"
-          )
-          assert re.fullmatch(r"[0-9a-fA-F]{64}", d["sha256"])
-          assert d["wheel_url"].endswith(".whl")
-          print("GitHub Pages update manifest validated:", d["version"])
-          PY
-          fi
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: site
-
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages
