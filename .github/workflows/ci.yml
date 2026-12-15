@@ -51,6 +51,9 @@ jobs:
       - name: Check dependency consistency
         run: python -m pip check
 
+      - name: Run updater manifest tests
+        run: python -m unittest discover -s tests -v
+
       - name: Check CLI branding with Windows legacy encoding
         if: runner.os == 'Windows'
         env:

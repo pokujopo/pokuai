@@ -89,13 +89,13 @@ The normal standalone CLI does not require a Laravel server or worker token.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `POKUAI_UPDATE_MANIFEST_URL` | `https://pokuai.online/releases/latest.json` | HTTPS release manifest URL |
+| `POKUAI_UPDATE_MANIFEST_URL` | `https://pokujopo.github.io/pokuai/releases/latest.json` | HTTPS release manifest URL |
 | `POKUAI_UPDATE_CHECK_INTERVAL_HOURS` | `24` | Successful check cache, constrained to 1–168 hours |
 | `POKUAI_DISABLE_UPDATE_CHECK` | unset | Set to `1`/`true` to disable update notices |
 | `POKUAI_UPDATE_CHECK` | `enabled` | Set to `0`, `false`, `off`, or `disabled` to disable checks |
 | `POKUAI_NO_BANNER` | unset | Set to `1` to suppress the CLI banner |
 
-The updater validates that the wheel is HTTPS, uses the same hostname as the manifest, ends in `.whl`, and has a 64-character SHA-256 checksum. The wheel download is limited to 50 MiB. Deploy the manifest and matching wheel to the same `pokuai.online` host before enabling public updates.
+The updater validates HTTPS, the manifest host or official `pokujopo/pokuai` GitHub Release asset URL, the `.whl` extension, and a 64-character SHA-256 checksum. Downloads are limited to 50 MiB. The default manifest is `https://pokujopo.github.io/pokuai/releases/latest.json`.
 
 ## Example configuration
 

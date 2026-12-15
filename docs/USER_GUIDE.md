@@ -158,7 +158,7 @@ pokuai update
 
 Normal CLI invocations also make a best-effort update check, cached for 24 hours after a successful check by default. An offline computer continues to run local commands. Set `POKUAI_DISABLE_UPDATE_CHECK=1` or `POKUAI_UPDATE_CHECK=disabled` to turn off checks.
 
-The public update endpoint is not active until the release manifest and its matching wheel are deployed to `pokuai.online`. `pokuai update` is intended for normal installed releases, not editable developer checkouts.
+The public update endpoint uses GitHub Pages for its manifest and GitHub Releases for its wheel. `pokuai update` is intended for normal installed releases, not editable developer checkouts.
 
 ## 11. Job cancellation and safe operation
 

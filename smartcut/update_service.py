@@ -15,8 +15,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-DEFAULT_MANIFEST_URL = "https://pokuai.online/releases/latest.json"
-USER_AGENT = "PokuAI-Updater/0.2.3"
+DEFAULT_MANIFEST_URL = "https://pokujopo.github.io/pokuai/releases/latest.json"
+USER_AGENT = "PokuAI-Updater/0.2.4"
 MAX_MANIFEST_BYTES = 128 * 1024
 MAX_WHEEL_BYTES = 50 * 1024 * 1024
 
@@ -109,8 +109,27 @@ def _validate_manifest(payload: Any, manifest_url: str) -> dict[str, Any]:
     manifest = urllib.parse.urlparse(manifest_url)
     if wheel.scheme != "https" or not wheel.netloc:
         raise ValueError("Release wheel URL must use HTTPS.")
-    if wheel.hostname != manifest.hostname:
-        raise ValueError("Release wheel must be hosted on the PokuAI manifest domain.")
+    # Accept either a same-origin HTTPS wheel or an asset from this exact
+    # repository's GitHub Releases. GitHub Pages hosts the manifest, while
+    # GitHub Releases hosts the immutable wheel artifact.
+    same_host = wheel.hostname == manifest.hostname
+    wheel_parts = wheel.path.split("/")
+    official_github_release = (
+        wheel.hostname == "github.com"
+        and wheel.username is None
+        and wheel.password is None
+        and wheel.port is None
+        and not wheel.query
+        and not wheel.fragment
+        and len(wheel_parts) == 7
+        and wheel_parts[:6] == ["", "pokujopo", "pokuai", "releases", "download", f"v{version}"]
+        and wheel_parts[6].lower().endswith(".whl")
+    )
+    if not (same_host or official_github_release):
+        raise ValueError(
+            "Release wheel must be hosted on the manifest domain or the official "
+            "pokujopo/pokuai GitHub Release URL."
+        )
     if not wheel.path.lower().endswith(".whl"):
         raise ValueError("Release artifact must be a Python wheel (.whl).")
     if not isinstance(sha256, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", sha256):
@@ -186,7 +205,7 @@ def maybe_notify(current_version: str) -> None:
 def print_update_notice(current_version: str, manifest: dict[str, Any]) -> None:
     print(
         "\nPokuAI update available: " + current_version + " -> " + manifest["version"]
-        + "\nRelease notes: " + (manifest.get("release_notes") or "See pokuai.online")
+        + "\nRelease notes: " + (manifest.get("release_notes") or "See https://pokujopo.github.io/pokuai/")
         + "\nRun `pokuai update` to install it.\n",
         file=sys.stderr,
     )

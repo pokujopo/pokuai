@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="PokuAI is a local-first AI video clipping and captioning engine for Windows and Linux.">
+  <title>PokuAI — AI Video Engine</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#111a2e;--line:#26344f;--text:#eef3ff;--muted:#a8b5cc;--accent:#76e0c1;--blue:#8eb8ff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#182747 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI, sans-serif}
+    a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.wrap{max-width:1080px;margin:auto;padding:28px 22px 72px}
+    nav{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:12px 0 22px}.brand{font-weight:800;letter-spacing:.04em;color:var(--text)}nav .links{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.94rem}
+    .hero{padding:70px 0 44px;max-width:820px}.eyebrow{color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:.78rem}.hero h1{font-size:clamp(2.7rem,7vw,5.2rem);line-height:1.02;letter-spacing:-.055em;margin:14px 0}.hero p{color:var(--muted);font-size:1.2rem;max-width:700px}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.btn{display:inline-block;padding:11px 17px;border:1px solid var(--line);border-radius:9px;font-weight:700}.btn.primary{background:var(--accent);color:#07131a;border-color:var(--accent)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:24px 0 50px}.card{background:linear-gradient(145deg,#14213a,var(--panel));border:1px solid var(--line);border-radius:14px;padding:20px}.card h3{margin:0 0 7px}.card p{color:var(--muted);margin:0}
+    section{margin:52px 0}h2{font-size:1.8rem;letter-spacing:-.03em}.muted{color:var(--muted)}pre{overflow:auto;background:#070c17;border:1px solid var(--line);border-radius:10px;padding:16px;color:#d6e5ff}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+    .diagram{width:100%;background:#fff;border-radius:12px;padding:12px;margin:14px 0 26px}.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.docs a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px}
+    footer{border-top:1px solid var(--line);padding-top:22px;margin-top:65px;color:var(--muted);font-size:.9rem}
+  </style>
+</head>
+<body><div class="wrap">
+<nav><a class="brand" href="./">POKUAI</a><div class="links"><a href="#features">Features</a><a href="#install">Install</a><a href="#docs">Documentation</a><a href="https://github.com/pokujopo/pokuai">GitHub</a></div></nav>
+<header class="hero"><div class="eyebrow">Local-first · Open source · MIT</div><h1>AI video clipping.<br>On your machine.</h1><p>PokuAI turns local videos into short, captioned clips using speech transcription, highlight selection and FFmpeg rendering. Processing runs on your own computer.</p><div class="actions"><a class="btn primary" href="https://github.com/pokujopo/pokuai/releases/latest">Get the latest release</a><a class="btn" href="https://github.com/pokujopo/pokuai">View source on GitHub</a></div></header>
+<section id="features"><h2>What PokuAI does</h2><div class="grid"><article class="card"><h3>Local-first processing</h3><p>Your videos are processed on your Windows or Linux machine with local storage by default.</p></article><article class="card"><h3>Speech-aware clips</h3><p>Whisper transcription helps identify spoken segments and candidate highlights.</p></article><article class="card"><h3>Captions and rendering</h3><p>Generate captioned vertical clips with FFmpeg, configurable output and resource limits.</p></article><article class="card"><h3>Optional integrations</h3><p>Gemini metadata assistance and Backblaze B2 storage are optional. Neither is required for local use.</p></article></div></section>
+<section id="install"><h2>Quick installation</h2><p class="muted">Use the full installation guide for prerequisites, PATH setup, configuration and troubleshooting.</p><h3>Ubuntu / Debian</h3><pre><code>sudo apt update
+sudo apt install -y python3-venv ffmpeg
+git clone https://github.com/pokujopo/pokuai.git
+cd pokuai
+chmod +x install.sh
+./install.sh
+pokuai doctor</code></pre><h3>Windows PowerShell</h3><pre><code>git clone https://github.com/pokujopo/pokuai.git
+Set-Location pokuai
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+.\install.ps1
+pokuai doctor</code></pre></section>
+<section><h2>SmartCut pipeline</h2><p class="muted">A simplified view of the local processing flow.</p><img class="diagram" src="assets/diagrams/smartcut-pipeline.svg" alt="PokuAI SmartCut pipeline"><img class="diagram" src="assets/diagrams/architecture.svg" alt="PokuAI architecture"></section>
+<section id="docs"><h2>Documentation</h2><div class="docs"><a href="https://github.com/pokujopo/pokuai/blob/main/docs/INSTALLATION.md">Installation guide →</a><a href="https://github.com/pokujopo/pokuai/blob/main/docs/USER_GUIDE.md">User guide →</a><a href="https://github.com/pokujopo/pokuai/blob/main/docs/CONFIGURATION.md">Configuration reference →</a><a href="https://github.com/pokujopo/pokuai/blob/main/docs/RELEASE_PROCESS.md">Release process →</a><a href="https://github.com/pokujopo/pokuai/blob/main/LICENSE">MIT License →</a><a href="https://github.com/pokujopo/pokuai/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices →</a></div></section>
+<section><h2>Release and updates</h2><p class="muted">Release packages are published through GitHub Releases. PokuAI checks the GitHub Pages manifest and verifies the wheel SHA-256 before installing an update.</p><p><a href="https://github.com/pokujopo/pokuai/releases">Browse all releases →</a></p></section>
+<footer>© 2026 PokuAI · Developed by John Elius Ndunguru · From ProgrammingTz · MIT License for PokuAI source; see third-party notices for bundled assets.</footer>
+</div></body></html>

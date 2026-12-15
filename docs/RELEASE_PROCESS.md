@@ -32,9 +32,9 @@ The CI workflow is evidence from GitHub-hosted runners; it does not replace nati
 
 Do not tag `v0.2.3` as a new release if that version is already the installed baseline. Do not publish a release until the source version and tag match.
 
-## Update service and pokuai.online
+## GitHub Pages update service and GitHub Releases
 
-The current updater defaults to `https://pokuai.online/releases/latest.json`. Its validator requires:
+The current updater defaults to `https://pokujopo.github.io/pokuai/releases/latest.json`. Its validator requires:
 
 - An HTTPS manifest URL.
 - A stable `MAJOR.MINOR.PATCH` version.
@@ -43,7 +43,7 @@ The current updater defaults to `https://pokuai.online/releases/latest.json`. It
 - A valid 64-character SHA-256 digest.
 - The downloaded wheel to be no larger than 50 MiB.
 
-The GitHub workflow's manifest therefore points the wheel URL to `https://pokuai.online/releases/<wheel-file>`, not to a GitHub asset URL. After a GitHub release is created, a separate deployment step must upload the exact same wheel and generated `latest.json` to the website's `/releases/` directory. Verify that both URLs return over HTTPS and that the published wheel's SHA-256 matches the manifest. Until that is done, update notifications are not active for users.
+The GitHub workflow's manifest therefore points the wheel URL to `https://pokujopo.github.io/pokuai/releases/<wheel-file>`, not to a GitHub asset URL. After a GitHub release is created, a separate deployment step must upload the exact same wheel and generated `latest.json` to the website's `/releases/` directory. Verify that both URLs return over HTTPS and that the published wheel's SHA-256 matches the manifest. Until that is done, update notifications are not active for users.
 
 ## Repository safety checklist
 
@@ -59,4 +59,16 @@ Before every push/release:
 
 ## Current release status
 
-This repository setup is preparation only. No GitHub push, tag, GitHub Release, or `pokuai.online` deployment is performed by the local documentation patch. Review and run those steps explicitly.
+The GitHub Pages workflow deploys the website and update manifest from the repository. The release workflow publishes the matching wheel and checksum when an official version tag is pushed. Review CI results before publishing a release.
+
+## GitHub Pages website and update manifest
+
+The official static website is published from this repository with GitHub Pages:
+
+- Website: https://pokujopo.github.io/pokuai/
+- Update manifest: https://pokujopo.github.io/pokuai/releases/latest.json
+- Release wheel: an asset attached to the matching `pokujopo/pokuai` GitHub Release.
+
+In the repository, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**. The `Deploy PokuAI GitHub Pages` workflow publishes the website on pushes to `main`. After a successful `Build PokuAI GitHub Release` workflow, it downloads that release's `latest.json` asset and deploys it to the `releases/` directory.
+
+The updater accepts an HTTPS wheel hosted on the manifest's domain or the official asset path `github.com/pokujopo/pokuai/releases/download/v<VERSION>/...whl`. It verifies SHA-256 before installation. No VPS or external web server is required.

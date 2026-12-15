@@ -6,7 +6,7 @@
 
 Developed by **John Elius Ndunguru** · From **ProgrammingTz**
 
-[Website](https://pokuai.online) · [Installation](docs/INSTALLATION.md) · [User Guide](docs/USER_GUIDE.md) · [Configuration](docs/CONFIGURATION.md)
+[Website](https://pokujopo.github.io/pokuai) · [Installation](docs/INSTALLATION.md) · [User Guide](docs/USER_GUIDE.md) · [Configuration](docs/CONFIGURATION.md)
 
 [![CI](https://github.com/pokujopo/pokuai/actions/workflows/ci.yml/badge.svg)](https://github.com/pokujopo/pokuai/actions/workflows/ci.yml)
 
@@ -104,9 +104,9 @@ See [Configuration](docs/CONFIGURATION.md) for details. Never commit `.env` file
 
 ## Updates
 
-The CLI supports `pokuai update-check` and `pokuai update`. Update notices are non-blocking and successful checks are cached. The updater validates HTTPS, the release manifest, the wheel host, and the wheel SHA-256 before installing. The default manifest is `https://pokuai.online/releases/latest.json`.
+The CLI supports `pokuai update-check` and `pokuai update`. Update notices are non-blocking and successful checks are cached. The updater validates HTTPS, the release manifest, the wheel host, and the wheel SHA-256 before installing. The default manifest is `https://pokujopo.github.io/pokuai/releases/latest.json`.
 
-**Update delivery is not active until the matching wheel and `latest.json` are published on `pokuai.online` under the same host.** GitHub Releases alone do not activate the current updater because its manifest validator requires the wheel URL to use the manifest's hostname. See [Release process](docs/RELEASE_PROCESS.md).
+**Update delivery uses GitHub Pages and GitHub Releases.** The manifest is hosted at `https://pokujopo.github.io/pokuai/releases/latest.json` and points to the matching wheel attached to the official GitHub Release. PokuAI verifies the release URL and SHA-256 before installation. See [Release process](docs/RELEASE_PROCESS.md).
 
 ## Development status and platforms
 

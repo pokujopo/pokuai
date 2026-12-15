@@ -19,7 +19,7 @@ def _show_branding() -> None:
         "│ PokuAI · AI VIDEO ENGINE",
         "│ Developed by John Elius Ndunguru",
         "│ From ProgrammingTz",
-        "│ Website: https://pokuai.online",
+        "│ Website: https://pokujopo.github.io/pokuai",
         "╰────────────────────────────────────────────────────────╯",
     )
     ascii_lines = (
@@ -27,7 +27,7 @@ def _show_branding() -> None:
         "| PokuAI - AI VIDEO ENGINE",
         "| Developed by John Elius Ndunguru",
         "| From ProgrammingTz",
-        "| Website: https://pokuai.online",
+        "| Website: https://pokujopo.github.io/pokuai",
         "+--------------------------------------------------------+",
     )
 

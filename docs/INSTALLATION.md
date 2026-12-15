@@ -155,7 +155,7 @@ Local storage is the default. For B2, install the optional dependencies in the P
 
 ## 7. Upgrade and uninstall
 
-Use the documented updater only after the release manifest and matching wheel are published on `pokuai.online`:
+Use the documented updater after the GitHub Pages release manifest and its matching GitHub Release wheel have been published:
 
 ```bash
 pokuai update-check

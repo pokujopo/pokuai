@@ -43,7 +43,7 @@ jobs:
               "version": os.environ["VERSION"],
               "published_at": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"),
               "release_notes": "See the PokuAI GitHub release notes.",
-              "wheel_url": "https://pokuai.online/releases/" + os.environ["WHEEL"],
+              "wheel_url": "https://github.com/pokujopo/pokuai/releases/download/v" + os.environ["VERSION"] + "/" + os.environ["WHEEL"],
               "sha256": os.environ["SHA256"],
           }
           with open("dist/latest.json", "w", encoding="utf-8") as f:
@@ -63,7 +63,7 @@ jobs:
           assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"])
           assert re.fullmatch(r"[0-9a-f]{64}", manifest["sha256"])
           assert hashlib.sha256(wheel.read_bytes()).hexdigest() == manifest["sha256"]
-          assert wheel_url.startswith("https://pokuai.online/releases/")
+          assert wheel_url.startswith("https://github.com/pokujopo/pokuai/releases/download/v" + manifest["version"] + "/")
           print("Release manifest and SHA-256: PASS")
           PY
 

@@ -1,0 +1,67 @@
+name: Deploy PokuAI GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [Build PokuAI GitHub Release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Prepare website and release manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p site/assets/diagrams site/releases
+          cp docs/assets/*.svg site/assets/diagrams/
+          touch site/.nojekyll
+          if [[ "$EVENT_NAME" == "workflow_run" ]]; then
+            TAG="$(gh release view --repo pokujopo/pokuai --json tagName --jq .tagName)"
+            gh release download "$TAG" --repo pokujopo/pokuai --pattern latest.json --dir site/releases
+            python - <<'PY'
+          import json, pathlib, re
+          p = pathlib.Path("site/releases/latest.json")
+          d = json.loads(p.read_text(encoding="utf-8"))
+          assert re.fullmatch(r"\d+\.\d+\.\d+", d["version"])
+          assert d["wheel_url"].startswith(
+              "https://github.com/pokujopo/pokuai/releases/download/v" + d["version"] + "/"
+          )
+          assert re.fullmatch(r"[0-9a-fA-F]{64}", d["sha256"])
+          assert d["wheel_url"].endswith(".whl")
+          print("GitHub Pages update manifest validated:", d["version"])
+          PY
+          fi
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
