@@ -1,16 +1,16 @@
 # PokuAI installation guide
 
-This guide covers the standalone local installation. PokuAI's default mode does not require a PokuAI-hosted processing account or a remote worker.
+This guide covers the standalone local installation. PokuAI's default mode does not require a PokuAI-hosted processing account, a remote worker, or a VPS.
 
 ## 1. System requirements
 
 - 64-bit Windows or Linux.
-- Python 3.11, 3.12, 3.13, or 3.14 (the package metadata requires `>=3.11,<3.15`).
+- Python 3.11, 3.12, 3.13, or 3.14 (package metadata requires `>=3.11,<3.15`).
 - FFmpeg and FFprobe available on `PATH`.
 - At least **5 GiB free** on the installation and temporary-storage filesystem; **8 GiB or more is recommended**.
 - Internet access during installation and the first Whisper model download.
 
-The installers check free disk space before downloading Python dependencies. They place pip cache and temporary files under persistent PokuAI directories rather than relying on a potentially small RAM-backed temporary filesystem.
+The installers check free disk space before downloading Python dependencies. They place pip cache and temporary files under persistent PokuAI directories rather than relying on a potentially small RAM-backed temporary filesystem. MediaPipe is part of the supported face-detection/tracking dependency set for the tested Windows and Linux targets.
 
 ## 2. Linux: Ubuntu and Debian
 
@@ -21,7 +21,7 @@ sudo apt update
 sudo apt install -y python3-venv ffmpeg git
 ```
 
-Clone the repository (after it has been pushed to GitHub), or enter an existing checkout:
+Clone the repository or enter an existing checkout:
 
 ```bash
 git clone https://github.com/pokujopo/pokuai.git
@@ -116,7 +116,7 @@ Do not commit `.env` files or share API keys and storage credentials.
 
 ## 5. First run and model download
 
-Run:
+Run diagnostics:
 
 ```bash
 pokuai doctor
@@ -130,6 +130,20 @@ pokuai smartcut /path/to/source.mp4 --whisper-model base --whisper-device cpu
 
 The first run downloads the selected Faster-Whisper model. Later runs use the local model cache. Choose a model appropriate for available memory, speed, and desired transcription quality.
 
+For a Face Tracking vertical crop, use:
+
+```bash
+pokuai smartcut /path/to/source.mp4 --facetrace --aspect-ratio 9:16
+```
+
+For the blurred-background style instead:
+
+```bash
+pokuai smartcut /path/to/source.mp4 --blur --aspect-ratio 9:16
+```
+
+These are optional per-job overrides; without a framing flag, SmartCut uses its default framing behavior. See the [User Guide](USER_GUIDE.md) for other styles and Windows PowerShell examples.
+
 ## 6. Optional components
 
 ### SVG design rendering
@@ -137,7 +151,7 @@ The first run downloads the selected Faster-Whisper model. Later runs use the lo
 Core installation does not install the optional CairoSVG rendering dependency. Install it inside the PokuAI environment when the optional SVG overlay renderer is needed:
 
 ```bash
-# Linux: use the installed PokuAI virtual environment's pip
+# Run from the repository directory containing pyproject.toml.
 ~/.local/share/pokuai/venv/bin/python -m pip install '.[design]'
 ```
 
@@ -147,7 +161,7 @@ For Windows, run the equivalent command using:
 & "$env:LOCALAPPDATA\PokuAI\venv\Scripts\python.exe" -m pip install ".[design]"
 ```
 
-Run the command from the repository directory containing `pyproject.toml`. The `[OPTIONAL] SVG design rendering is not installed` doctor message is not a core-installation failure.
+The `[OPTIONAL] SVG design rendering is not installed` doctor message is not a core-installation failure.
 
 ### Backblaze B2
 

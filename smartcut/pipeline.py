@@ -246,6 +246,7 @@ class SmartCutPipeline:
                 ),
                 "aspect_ratio": output_settings["aspect_ratio"],
                 "framing": output_settings["framing"],
+                "framing_style": output_settings.get("framing_style"),
                 "design_template": design_settings.get("template", "none"),
                 "watermark_enabled": brand_settings.get("watermark_enabled", True),
                 "watermark_position": brand_settings.get("watermark_position", "top_right"),

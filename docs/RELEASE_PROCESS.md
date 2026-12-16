@@ -1,49 +1,100 @@
 # Repository and release process
 
-This document describes the prepared GitHub workflow. A public GitHub repository and a website-hosted update feed are separate parts of the delivery process.
+This document describes the GitHub-based build, website, and update delivery process. The static website and the update feed are published through GitHub Pages; package wheels are distributed through GitHub Releases. A VPS or external web server is not required.
 
-## Repository
+## Repository and versioning
 
 - Repository: https://github.com/pokujopo/pokuai
 - Default branch: `main`
 - Package: `pokuai-engine`
-- Current tested baseline: `0.2.3`
 - Version source of truth: `[project].version` in `pyproject.toml`
+- Current source checkout version: `0.2.4` (this can be ahead of the latest published release)
+
+The source version, Git tag, and published release must match for every new release. A version number in a local checkout does not mean that version has already been published.
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on pushes, pull requests, and manual dispatch. It checks the current Windows and Ubuntu targets using Python 3.13, installs FFmpeg, installs the package, checks dependencies, compiles Python modules, and runs CLI/doctor checks. macOS is intentionally excluded while native macOS testing is deferred.
+`.github/workflows/ci.yml` runs on pushes, pull requests, and manual dispatch. It checks the Ubuntu and Windows targets using the configured Python matrix, installs FFmpeg, installs the package, checks dependencies, compiles Python modules, and runs CLI/doctor checks.
 
-The CI workflow is evidence from GitHub-hosted runners; it does not replace native testing of every supported computer and video codec.
+CI evidence from GitHub-hosted runners does not replace native testing of every supported computer, CPU, codec, or video. For a SmartCut framing change, also test a real local video with the intended framing flag and inspect the rendered output.
+
+## SmartCut feature verification before release
+
+Before tagging a release that includes framing changes:
+
+```bash
+git diff --check
+.venv/bin/python -m compileall -q smartcut
+pokuai smartcut --help
+```
+
+Run a local Face Tracking sample:
+
+```bash
+pokuai smartcut /path/to/video.mp4 --facetrace --aspect-ratio 9:16 --max-clips 1
+```
+
+Run a separate blurred-background sample:
+
+```bash
+pokuai smartcut /path/to/video.mp4 --blur --aspect-ratio 9:16 --max-clips 1
+```
+
+Inspect the output video and the job manifest. Confirm that the manifest records the selected `framing_style`, and never commit the source video, generated clips, workspace, or logs containing private data.
 
 ## Creating a GitHub release
 
-1. Complete tests and update `[project].version` in `pyproject.toml`.
-2. Update the release notes and verify the source tree contains no secrets or user media.
-3. Commit and push to `main`.
-4. Create and push a matching version tag, for example `v0.2.4` only after the package version has been changed to `0.2.4`:
+1. Complete local tests and update `[project].version` in `pyproject.toml`.
+2. Update release notes and verify the source tree contains no secrets or user media.
+3. Commit and push the release source to `main`.
+4. Create and push a matching version tag. Replace the example with the actual version in `pyproject.toml`:
 
    ```bash
-   git tag v0.2.4
-   git push origin v0.2.4
+   git tag vX.Y.Z
+   git push origin vX.Y.Z
    ```
 
-5. The release workflow builds a wheel, computes SHA-256, generates `latest.json`, and creates a GitHub Release with the wheel, checksum file, and manifest attached.
+5. The release workflow builds the wheel, verifies package metadata, computes `SHA256SUMS.txt`, and creates the corresponding GitHub Release with the distribution artifacts.
+6. Review the GitHub Actions result and verify that the release contains the wheel and checksum file.
 
-Do not tag `v0.2.3` as a new release if that version is already the installed baseline. Do not publish a release until the source version and tag match.
+Do not push a tag until the package version, source commit, and intended release notes are correct. Do not reuse an already-published tag as a new release.
 
-## GitHub Pages update service and GitHub Releases
+## GitHub Pages website and update manifest
 
-The current updater defaults to `https://pokujopo.github.io/pokuai/releases/latest.json`. Its validator requires:
+The official static website is published from the repository with GitHub Pages:
 
-- An HTTPS manifest URL.
-- A stable `MAJOR.MINOR.PATCH` version.
-- A wheel URL ending in `.whl`.
-- The wheel URL hostname to match the manifest hostname.
-- A valid 64-character SHA-256 digest.
-- The downloaded wheel to be no larger than 50 MiB.
+- Website: https://pokujopo.github.io/pokuai/
+- Update manifest: https://pokujopo.github.io/pokuai/releases/latest.json
+- Package wheel: an asset attached to the matching `pokujopo/pokuai` GitHub Release.
 
-The GitHub workflow's manifest therefore points the wheel URL to `https://pokujopo.github.io/pokuai/releases/<wheel-file>`, not to a GitHub asset URL. After a GitHub release is created, a separate deployment step must upload the exact same wheel and generated `latest.json` to the website's `/releases/` directory. Verify that both URLs return over HTTPS and that the published wheel's SHA-256 matches the manifest. Until that is done, update notifications are not active for users.
+In repository **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**. The Pages workflow builds the static site from `site/` and deploys it on pushes to `main`.
+
+The Pages workflow also obtains the latest eligible GitHub Release wheel and checksum, verifies the wheel checksum and package metadata, and generates `releases/latest.json` for the Pages site. The manifest points to the corresponding official GitHub Release asset URL, not to a VPS and not to an unverified local wheel. The Pages deployment therefore keeps the update manifest and the published release artifact linked to the same package build.
+
+The updater defaults to the Pages manifest URL and validates HTTPS, version metadata, the allowed official wheel URL, the `.whl` filename, and SHA-256 before installation. No VPS or external web server is part of this release path.
+
+After a successful Pages deployment, verify:
+
+```bash
+curl -fsS https://pokujopo.github.io/pokuai/
+curl -fsS https://pokujopo.github.io/pokuai/releases/latest.json
+```
+
+Then verify the manifest's version, GitHub Release wheel URL, and SHA-256 against the actual downloaded release asset. Do not announce an update as available until the manifest and wheel have both been verified.
+
+## Website source files
+
+The editable website files are:
+
+| Path | Purpose |
+|---|---|
+| `site/index.html` | Main landing page |
+| `site/assets/css/pokuai.css` | Website styles and responsive layout |
+| `site/releases/index.html` | Releases page |
+| `site/assets/brand/pokuai-mark.svg` | PokuAI brand mark |
+| `site/favicon.svg` | Browser tab icon |
+
+Edit these source files and push to `main`; the GitHub Pages workflow publishes the changes. Documentation diagrams are under `docs/assets/`. Video design templates are separate files under `smartcut/assets/templates/` and are not website assets.
 
 ## Repository safety checklist
 
@@ -51,24 +102,13 @@ Before every push/release:
 
 - Confirm `.env` and all secrets are ignored.
 - Confirm `.env.example` is present and contains placeholders only.
-- Confirm `work/`, `outputs/`, source videos, generated MP4s, local caches, and backups are not staged.
+- Confirm `work/`, `outputs/`, source videos, generated MP4s, local caches, build directories, and backups are not staged.
 - Confirm the packaged MediaPipe model file under `smartcut/models/` is included; it is required package data, not a disposable cache.
 - Run CI-equivalent checks locally where possible.
-- Verify the wheel contents include `smartcut` code, SVG templates, and the model data.
+- Verify wheel contents include `smartcut` code, SVG templates, and model data.
 - Confirm the tag equals the version in `pyproject.toml`.
+- Confirm `git diff --check` is clean and inspect `git status --short` before committing.
 
 ## Current release status
 
-The GitHub Pages workflow deploys the website and update manifest from the repository. The release workflow publishes the matching wheel and checksum when an official version tag is pushed. Review CI results before publishing a release.
-
-## GitHub Pages website and update manifest
-
-The official static website is published from this repository with GitHub Pages:
-
-- Website: https://pokujopo.github.io/pokuai/
-- Update manifest: https://pokujopo.github.io/pokuai/releases/latest.json
-- Release wheel: an asset attached to the matching `pokujopo/pokuai` GitHub Release.
-
-In the repository, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**. The `Deploy PokuAI GitHub Pages` workflow publishes the website on pushes to `main`. After a successful `Build PokuAI GitHub Release` workflow, it downloads that release's `latest.json` asset and deploys it to the `releases/` directory.
-
-The updater accepts an HTTPS wheel hosted on the manifest's domain or the official asset path `github.com/pokujopo/pokuai/releases/download/v<VERSION>/...whl`. It verifies SHA-256 before installation. No VPS or external web server is required.
+The development documentation describes the current source tree. It does not create a Git tag or publish a release. The next public update becomes available only after the matching GitHub Release and GitHub Pages manifest have been built and deployed successfully. Check the repository's Releases page and Actions runs for the authoritative published state.

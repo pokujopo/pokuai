@@ -2,19 +2,19 @@
 
 # PokuAI · AI Video Engine
 
-**Local-first AI video clipping and captioning for Windows and Linux.**
+**Local-first AI video clipping, face-aware reframing, and captioning for Windows and Linux.**
 
 Developed by **John Elius Ndunguru** · From **ProgrammingTz**
 
-[Website](https://pokujopo.github.io/pokuai) · [Installation](docs/INSTALLATION.md) · [User Guide](docs/USER_GUIDE.md) · [Configuration](docs/CONFIGURATION.md)
+[Website](https://pokujopo.github.io/pokuai/) · [Installation](docs/INSTALLATION.md) · [User Guide](docs/USER_GUIDE.md) · [Configuration](docs/CONFIGURATION.md)
 
 [![CI](https://github.com/pokujopo/pokuai/actions/workflows/ci.yml/badge.svg)](https://github.com/pokujopo/pokuai/actions/workflows/ci.yml)
 
 </div>
 
-PokuAI turns a local video file into short clips with captions. Processing runs on the user's computer by default: video files and generated clips use local filesystem storage. Whisper model files are downloaded on first use. Gemini metadata generation and Backblaze B2 storage are optional integrations.
+PokuAI turns a local video file into short clips with captions. Processing runs on the user's computer by default: source videos and generated clips use local filesystem storage. Faster-Whisper model files are downloaded on first use. Gemini-assisted metadata and Backblaze B2 storage are optional integrations.
 
-> **Project status:** Linux and Windows native installation, CLI diagnostics, and a Windows SmartCut end-to-end sample have been tested for version `0.2.3`. macOS native testing is deferred. These results are test evidence for the current development baseline, not a guarantee that every device, codec, or video will behave identically.
+> **Development status:** Linux and Windows native installation and CLI checks have been performed. The current development source includes the restored SmartCut framing flags, and Face Tracking has been exercised successfully on a local test video in the Linux/WSL development environment. A successful local test is not a guarantee that every camera angle, codec, resolution, or video will track identically. macOS native testing remains deferred. Do not treat an untagged development checkout as a published release.
 
 ## Features
 
@@ -22,7 +22,9 @@ PokuAI turns a local video file into short clips with captions. Processing runs 
 - Speech transcription with Faster-Whisper.
 - Speech-highlight selection with a local fallback when `GEMINI_API_KEY` is not configured.
 - Clip rendering and captions through FFmpeg.
-- Face-tracking support through MediaPipe.
+- MediaPipe face detection and face-following Smart Fullscreen Crop.
+- Selectable framing styles: face-tracked fullscreen crop, blurred background, clean canvas, split screen, and podcast cinematic.
+- Output aspect ratios: `9:16`, `1:1`, `4:5`, and `16:9`.
 - Optional Gemini-generated clip metadata.
 - Optional Backblaze B2 storage adapter.
 - CLI diagnostics, branding, and release-update checks.
@@ -33,7 +35,7 @@ PokuAI turns a local video file into short clips with captions. Processing runs 
 
 ```bash
 sudo apt update
-sudo apt install -y python3-venv ffmpeg
+sudo apt install -y python3-venv ffmpeg git
 # From the PokuAI repository directory:
 chmod +x install.sh
 ./install.sh
@@ -42,7 +44,7 @@ pokuai doctor
 
 ### Windows (PowerShell)
 
-Install 64-bit Python 3.11–3.14 and Git. FFmpeg must be available on `PATH` (the installer can optionally use `winget` where supported).
+Install 64-bit Python 3.11–3.14 and Git. FFmpeg and FFprobe must be available on `PATH` (the installer can optionally use `winget` where supported).
 
 ```powershell
 # From the PokuAI repository directory:
@@ -77,7 +79,33 @@ pokuai smartcut "$env:USERPROFILE\Videos\source.mp4" `
   --output-dir "$env:USERPROFILE\Videos\PokuAI-output"
 ```
 
-PokuAI prints the job ID, manifest path, and output directory when processing completes. The selected Whisper model is downloaded from Hugging Face on the first run and reused from the local model cache afterwards.
+PokuAI prints the job ID, manifest path, and output directory when processing completes. The selected Whisper model is downloaded on first use and reused from the local model cache afterwards.
+
+## Video framing and Face Tracking
+
+The basic command uses the engine's default framing behavior and does not ask interactive questions:
+
+```bash
+pokuai smartcut video.mp4
+```
+
+Add one framing option when you want to override the default:
+
+```bash
+# Face Tracking: follow the detected face and fill the selected frame by cropping.
+# No blurred background is added by this mode.
+pokuai smartcut video.mp4 --facetrace --aspect-ratio 9:16
+
+# Original blurred-background layout (--brur is also accepted as an alias).
+pokuai smartcut video.mp4 --blur --aspect-ratio 9:16
+
+# Other available framing styles.
+pokuai smartcut video.mp4 --clean-canvas --aspect-ratio 9:16
+pokuai smartcut video.mp4 --split-screen --aspect-ratio 9:16
+pokuai smartcut video.mp4 --podcast-cinematic --aspect-ratio 16:9
+```
+
+Available aspect ratios are `9:16` (vertical), `1:1` (square), `4:5` (portrait), and `16:9` (landscape). The framing switches are mutually exclusive: select one named style per command. The same styles can be selected explicitly with `--framing-style`; see the [User Guide](docs/USER_GUIDE.md) for all values and crop controls.
 
 ## Documentation
 
@@ -92,42 +120,33 @@ PokuAI prints the job ID, manifest path, and output directory when processing co
 
 ## Resource and storage requirements
 
-The installers enforce a **5 GiB minimum free-space threshold** on the installation and temporary-storage filesystem and recommend **8 GiB or more**. Pip cache and temporary files are placed in persistent PokuAI directories to avoid small RAM-backed `/tmp` filesystems. Actual space and processing time depend on the operating system, Python wheels, Whisper model, source video, and output settings.
+The installers enforce a **5 GiB minimum free-space threshold** on the installation and temporary-storage filesystem and recommend **8 GiB or more**. Pip cache and temporary files are placed in persistent PokuAI directories to avoid small RAM-backed `/tmp` filesystems. Actual space and processing time depend on the operating system, Python wheels, Whisper model, source video, and output settings. Face analysis and rendering add processing work, especially for long clips and high-resolution sources.
 
 ## Optional integrations
 
-- **Gemini:** set `GEMINI_API_KEY` to enable Gemini-assisted highlight metadata. Without it, local transcript-based fallback is used.
+- **Gemini:** set `GEMINI_API_KEY` to enable Gemini-assisted highlight selection/metadata where supported. Without it, the local transcript-based fallback is used.
 - **Backblaze B2:** install the optional B2 dependencies and configure the B2 variables. Local storage remains the default.
 - **SVG design rendering:** install the optional `design` extra only when the SVG overlay rendering feature is required.
 
-See [Configuration](docs/CONFIGURATION.md) for details. Never commit `.env` files, API keys, tokens, or private source videos.
+See [Configuration](docs/CONFIGURATION.md) for details. Never commit `.env` files, API keys, tokens, private source videos, or generated media.
 
 ## Updates
 
-The CLI supports `pokuai update-check` and `pokuai update`. Update notices are non-blocking and successful checks are cached. The updater validates HTTPS, the release manifest, the wheel host, and the wheel SHA-256 before installing. The default manifest is `https://pokujopo.github.io/pokuai/releases/latest.json`.
+The CLI supports `pokuai update-check` and `pokuai update`. Update notices are non-blocking and successful checks are cached. The updater validates HTTPS, release metadata, the permitted wheel host, and the wheel SHA-256 before installing. The default manifest is `https://pokujopo.github.io/pokuai/releases/latest.json`.
 
-**Update delivery uses GitHub Pages and GitHub Releases.** The manifest is hosted at `https://pokujopo.github.io/pokuai/releases/latest.json` and points to the matching wheel attached to the official GitHub Release. PokuAI verifies the release URL and SHA-256 before installation. See [Release process](docs/RELEASE_PROCESS.md).
+**Update delivery uses GitHub Pages and GitHub Releases; no VPS is required.** GitHub Pages hosts the website and `releases/latest.json`. The manifest points to the matching wheel asset attached to the official `pokujopo/pokuai` GitHub Release. See [Release process](docs/RELEASE_PROCESS.md).
 
 ## Development status and platforms
 
 | Platform | Current status |
 |---|---|
-| Linux x86-64 | Native install and CLI checks passed; local SmartCut tests performed |
-| Windows x86-64 | Native install, doctor, CLI help, and one SmartCut end-to-end sample passed |
-| macOS Apple Silicon | Testing deferred; not currently claimed as validated |
-| macOS Intel | Core compatibility is not currently part of the validated release target; MediaPipe support may be limited |
+| Linux x86-64 | Native installation and CLI checks passed; Face Tracking exercised on a local test video in the current development source |
+| Windows x86-64 | Native installation, doctor, CLI help, and a previous SmartCut end-to-end sample passed; re-test the new framing flags on Windows before the next release |
+| macOS Apple Silicon | Native testing deferred; not currently claimed as validated |
+| macOS Intel | Not currently a validated release target; MediaPipe support may be limited |
 
 The package metadata declares Python `>=3.11,<3.15`. Confirm the current platform and Python version against the installation guide before reporting compatibility.
 
-## License and use
-
-The package metadata currently declares `LicenseRef-Proprietary`. Public repository visibility does not grant permission to redistribute, relicense, or commercially repackage the source. Obtain written permission from the copyright holder for uses not expressly authorized.
-
 ## License
 
-
-PokuAI's original source code and documentation are licensed under the
-MIT License. See [LICENSE](LICENSE).
-
-Third-party assets retain their respective licenses. See
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
+PokuAI's original source code and documentation are licensed under the MIT License. See [LICENSE](LICENSE). Third-party assets retain their respective licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

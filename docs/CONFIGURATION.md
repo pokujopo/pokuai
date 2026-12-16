@@ -20,8 +20,8 @@ Set `POKUAI_CONFIG_DIR` to use a custom directory. Keep one configuration file p
 | `POKUAI_OUTPUT_DIR` | `./outputs` | Completed clip output directory |
 | `SMARTCUT_WORKSPACE` | `./work/jobs` | Job workspaces and manifests |
 | `SMARTCUT_WHISPER_MODEL` | `small` | Faster-Whisper model name |
-| `SMARTCUT_OUTPUT_WIDTH` | `1080` | Render width |
-| `SMARTCUT_OUTPUT_HEIGHT` | `1920` | Render height |
+| `SMARTCUT_OUTPUT_WIDTH` | `1080` | Default render width |
+| `SMARTCUT_OUTPUT_HEIGHT` | `1920` | Default render height |
 | `SMARTCUT_OUTPUT_FPS` | `30` | Render frame rate |
 | `SMARTCUT_OUTPUT_CRF` | `20` | x264 constant-rate-factor target |
 | `SMARTCUT_MIN_CLIP` | `25` | Minimum target clip seconds |
@@ -37,7 +37,27 @@ Set `POKUAI_CONFIG_DIR` to use a custom directory. Keep one configuration file p
 | `SMARTCUT_REQUEST_TIMEOUT` | `45` | Request timeout seconds (minimum 10) |
 | `SMARTCUT_KEEP_FAILED_WORKDIRS` | `true` | Keep failed job work directories |
 
-The CLI's `--clip-duration` and `--max-clips` options override the corresponding per-job values. Use `pokuai smartcut --help` for the installed CLI defaults and accepted ranges.
+The CLI's `--clip-duration` and `--max-clips` options override the corresponding per-job values. Framing flags such as `--facetrace` and `--blur` are per-job CLI settings; they do not require a permanent `.env` change. Use `pokuai smartcut --help` for the installed CLI defaults and accepted ranges.
+
+## SmartCut framing controls
+
+These options are passed with each `pokuai smartcut VIDEO` command:
+
+| CLI option | Default | Meaning |
+|---|---|---|
+| `--facetrace` | Not enabled | Selects MediaPipe face-following `smart_fullscreen_crop` |
+| `--blur`, `--brur` | Not enabled | Selects `original_blur_background`; `--brur` is an alias |
+| `--clean-canvas` | Not enabled | Selects `clean_canvas` |
+| `--split-screen` | Not enabled | Selects `split_screen` |
+| `--podcast-cinematic` | Not enabled | Selects `podcast_cinematic` |
+| `--framing-style` | Unset | Explicitly selects one of the five engine framing styles |
+| `--aspect-ratio` | `9:16` | `9:16`, `1:1`, `4:5`, or `16:9` |
+| `--framing` | `auto` | Base framing: `auto`, `crop`, `fit`, or `blur` |
+| `--zoom` | `1.0` | Crop zoom, range 1.0–3.0 |
+| `--crop-x` | `50` | Horizontal crop anchor, range 0–100 |
+| `--crop-y` | `50` | Vertical crop anchor, range 0–100 |
+
+Only one specialized style flag can be used per command. For example, `--facetrace` and `--blur` are mutually exclusive. Aspect ratio and crop controls can be used alongside a selected style.
 
 ## Whisper and FFmpeg resource controls
 
@@ -58,7 +78,7 @@ The CLI's `--clip-duration` and `--max-clips` options override the corresponding
 | `GEMINI_API_KEY` | Empty | Enables Gemini-assisted selection/metadata where supported |
 | `SMARTCUT_GEMINI_MODEL` | `gemini-3.8-flash` | Gemini model identifier |
 
-If no key is provided, the current pipeline can use local transcript-based fallback. An API key is optional for the standalone local processing path.
+If no key is provided, the current pipeline can use local transcript-based fallback. An API key is optional for standalone local processing.
 
 ## Optional Backblaze B2
 
@@ -91,11 +111,11 @@ The normal standalone CLI does not require a Laravel server or worker token.
 |---|---|---|
 | `POKUAI_UPDATE_MANIFEST_URL` | `https://pokujopo.github.io/pokuai/releases/latest.json` | HTTPS release manifest URL |
 | `POKUAI_UPDATE_CHECK_INTERVAL_HOURS` | `24` | Successful check cache, constrained to 1–168 hours |
-| `POKUAI_DISABLE_UPDATE_CHECK` | unset | Set to `1`/`true` to disable update notices |
+| `POKUAI_DISABLE_UPDATE_CHECK` | Unset | Set to `1`/`true` to disable update notices |
 | `POKUAI_UPDATE_CHECK` | `enabled` | Set to `0`, `false`, `off`, or `disabled` to disable checks |
-| `POKUAI_NO_BANNER` | unset | Set to `1` to suppress the CLI banner |
+| `POKUAI_NO_BANNER` | Unset | Set to `1` to suppress the CLI banner |
 
-The updater validates HTTPS, the manifest host or official `pokujopo/pokuai` GitHub Release asset URL, the `.whl` extension, and a 64-character SHA-256 checksum. Downloads are limited to 50 MiB. The default manifest is `https://pokujopo.github.io/pokuai/releases/latest.json`.
+The updater validates HTTPS, the configured/official manifest host, an allowed wheel URL (the manifest host or the official `github.com/pokujopo/pokuai` GitHub Release asset path), the `.whl` extension, and a 64-character SHA-256 checksum. Downloads are limited to 50 MiB. The default manifest is `https://pokujopo.github.io/pokuai/releases/latest.json`.
 
 ## Example configuration
 

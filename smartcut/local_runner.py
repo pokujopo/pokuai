@@ -36,6 +36,67 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--clip-duration", type=int, default=120, help="Target clip length in seconds (15-600)")
     parser.add_argument("--max-clips", type=int, default=5, help="Maximum speech-highlight clips (1-50)")
     parser.add_argument("--aspect-ratio", choices=("9:16", "1:1", "4:5", "16:9"), default="9:16")
+    # POKUAI_FRAMING_FLAGS_V1
+    # A framing style is an explicit override. With no style flag, preserve
+    # the engine's existing default behavior (framing_style=None).
+    framing_group = parser.add_mutually_exclusive_group()
+    framing_group.add_argument(
+        "--facetrace",
+        dest="framing_style",
+        action="store_const",
+        const="smart_fullscreen_crop",
+        help="Track the detected face and crop to a full 9:16 (or selected) frame; no blurred background.",
+    )
+    framing_group.add_argument(
+        "--blur", "--brur",
+        dest="framing_style",
+        action="store_const",
+        const="original_blur_background",
+        help="Use the original blurred-background framing style.",
+    )
+    framing_group.add_argument(
+        "--clean-canvas",
+        dest="framing_style",
+        action="store_const",
+        const="clean_canvas",
+        help="Use the clean-canvas framing style.",
+    )
+    framing_group.add_argument(
+        "--split-screen",
+        dest="framing_style",
+        action="store_const",
+        const="split_screen",
+        help="Use the split-screen framing style.",
+    )
+    framing_group.add_argument(
+        "--podcast-cinematic",
+        dest="framing_style",
+        action="store_const",
+        const="podcast_cinematic",
+        help="Use the podcast-cinematic framing style.",
+    )
+    framing_group.add_argument(
+        "--framing-style",
+        dest="framing_style",
+        choices=(
+            "original_blur_background",
+            "smart_fullscreen_crop",
+            "clean_canvas",
+            "split_screen",
+            "podcast_cinematic",
+        ),
+        help="Set an explicit framing style by its engine name.",
+    )
+    parser.set_defaults(framing_style=None)
+    parser.add_argument(
+        "--framing",
+        choices=("auto", "crop", "fit", "blur"),
+        default="auto",
+        help="Base framing behavior when no specialized framing style is selected.",
+    )
+    parser.add_argument("--zoom", type=float, default=1.0, help="Crop zoom (1.0-3.0).")
+    parser.add_argument("--crop-x", type=float, default=50.0, help="Horizontal crop anchor (0-100).")
+    parser.add_argument("--crop-y", type=float, default=50.0, help="Vertical crop anchor (0-100).")
     parser.add_argument(
         "--design-template",
         choices=("none", "news_bulletin", "news_interview", "podcast_pro", "tech_brief", "creator_studio", "documentary_pro", "news_update"),
@@ -114,7 +175,14 @@ def main(argv: list[str] | None = None) -> int:
     job = {
         "uuid": job_uuid,
         "source": {"type": "local_file", "path": str(input_path)},
-        "output_settings": {"aspect_ratio": args.aspect_ratio},
+        "output_settings": {
+            "aspect_ratio": args.aspect_ratio,
+            "framing": args.framing,
+            "framing_style": args.framing_style,
+            "zoom": args.zoom,
+            "crop_x": args.crop_x,
+            "crop_y": args.crop_y,
+        },
         "editing_settings": {
             "clip_duration_seconds": args.clip_duration,
             "captions_enabled": not args.no_captions,
