@@ -11,13 +11,14 @@ from .config import Settings
 from .pipeline import SmartCutPipeline
 from .storage import B2Storage, LocalStorage
 from .transcription import WhisperTranscriber
+from .input_source import resolve_input_source
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pokuai smartcut",
         usage="pokuai smartcut VIDEO [OPTIONS]",
-        description="Create short clips and captions from a local video file.",
+        description="Create short clips from a local video file or supported YouTube URL.",
     )
     parser.add_argument("video", nargs="?", help="Path to the source video")
     parser.add_argument(
@@ -120,10 +121,14 @@ def main(argv: list[str] | None = None) -> int:
     input_value = args.input_option or args.video
     if not input_value:
         build_parser().error("the following arguments are required: VIDEO")
-    input_path = Path(input_value).expanduser().resolve()
-    if not input_path.is_file():
-        print(f"ERROR: Input video does not exist: {input_path}", file=sys.stderr)
+
+    try:
+        source = resolve_input_source(input_value)
+    except (ValueError, FileNotFoundError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+
+    input_label = source.get("path") or source.get("url")
     if not 15 <= args.clip_duration <= 600:
         print("ERROR: --clip-duration must be between 15 and 600 seconds.", file=sys.stderr)
         return 2
@@ -174,7 +179,7 @@ def main(argv: list[str] | None = None) -> int:
 
     job = {
         "uuid": job_uuid,
-        "source": {"type": "local_file", "path": str(input_path)},
+        "source": source,
         "output_settings": {
             "aspect_ratio": args.aspect_ratio,
             "framing": args.framing,
@@ -211,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
         return None
 
     print(f"PokuAI SmartCut job: {job_uuid}")
-    print(f"Input: {input_path}")
+    print(f"Input: {input_label}")
     print(f"Storage: {settings.storage_driver}")
     try:
         from .job_lock import SingleJobLock

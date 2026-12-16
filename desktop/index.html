@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; media-src 'self' file:; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PokuAI Workbench</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="renderer.js"></script>
+</head>
+<body>
+<div class="app-shell">
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">P</div>
+    <div><strong>POKUAI</strong><small>CREATOR WORKBENCH</small></div>
+  </div>
+
+  <div class="nav-label">WORKSPACE</div>
+
+  <button class="nav-item active" data-view="smartcut">
+    <span>✂</span> SmartCut
+  </button>
+
+  <button class="nav-item" data-view="downloads">
+    <span>▣</span> Downloads
+  </button>
+
+  <div class="sidebar-bottom">
+    <div class="engine-card">
+      <span class="status-dot" id="engineDot"></span>
+      <div>
+        <strong id="engineStatus">Checking engine</strong>
+        <small id="engineVersion">Local processing</small>
+      </div>
+    </div>
+
+    <a href="https://pokujopo.github.io/pokuai/" target="_blank" rel="noreferrer">
+      PokuAI website ↗
+    </a>
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div>
+    <span class="eyebrow">LOCAL CREATOR STUDIO</span>
+    <h1 id="pageTitle">SmartCut</h1>
+  </div>
+
+  <div class="topbar-right">
+    <span class="privacy"><i></i> YOUR FOOTAGE STAYS LOCAL</span>
+    <span class="platform" id="platformLabel">DESKTOP</span>
+  </div>
+</header>
+
+<section id="smartcutView" class="view">
+
+  <div class="intro">
+    <div>
+      <h2>Turn long videos into <em>shareable clips.</em></h2>
+      <p>
+        Choose a video or paste a YouTube link.
+        PokuAI finds moments, adds captions and renders
+        your clips on this machine.
+      </p>
+    </div>
+    <div class="intro-chip">SMARTCUT ENGINE <b>LOCAL</b></div>
+  </div>
+
+  <div class="workspace-grid">
+
+    <section class="panel source-panel">
+      <div class="panel-heading">
+        <div><span class="step">01</span><h3>Choose your source</h3></div>
+        <span class="panel-note">VIDEO INPUT</span>
+      </div>
+
+      <label for="youtubeUrl">YouTube video link</label>
+
+      <div class="url-row">
+        <input
+          id="youtubeUrl"
+          type="url"
+          placeholder="https://www.youtube.com/watch?v=..."
+          autocomplete="off"
+        >
+        <span class="url-tag">HTTPS</span>
+      </div>
+
+      <div class="or-divider"><span>OR</span></div>
+
+      <div class="file-drop">
+        <div class="upload-icon">↑</div>
+        <strong id="fileName">Choose a video from your device</strong>
+        <small id="fileHint">MP4, MOV, MKV, WEBM and more</small>
+        <button id="chooseVideo" class="button secondary" type="button">
+          Browse video
+        </button>
+      </div>
+
+      <div class="source-note">
+        Only process videos you own or have permission to use.
+        YouTube may restrict automated downloads.
+      </div>
+
+      <div class="selected-file" id="selectedFile" hidden></div>
+    </section>
+
+    <section class="panel settings-panel">
+      <div class="panel-heading">
+        <div><span class="step">02</span><h3>Clip settings</h3></div>
+        <span class="panel-note">OUTPUT</span>
+      </div>
+
+      <div class="field-grid">
+
+        <div class="field">
+          <label for="maxClips">Maximum clips</label>
+          <select id="maxClips">
+            <option>1</option><option>2</option><option>3</option>
+            <option>4</option><option selected>5</option>
+            <option>8</option><option>10</option><option>15</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="clipDuration">Clip length</label>
+          <select id="clipDuration">
+            <option value="30">30 seconds</option>
+            <option value="45">45 seconds</option>
+            <option value="60">60 seconds</option>
+            <option value="90">90 seconds</option>
+            <option value="120" selected>120 seconds</option>
+            <option value="180">180 seconds</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="aspectRatio">Aspect ratio</label>
+          <select id="aspectRatio">
+            <option value="9:16" selected>9:16 · Shorts / Reels</option>
+            <option value="1:1">1:1 · Square</option>
+            <option value="4:5">4:5 · Portrait</option>
+            <option value="16:9">16:9 · Landscape</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="framing">Framing style</label>
+          <select id="framing">
+            <option value="smart_fullscreen_crop" selected>Smart face tracking</option>
+            <option value="original_blur_background">Blur background</option>
+            <option value="clean_canvas">Clean canvas</option>
+            <option value="split_screen">Split screen</option>
+            <option value="podcast_cinematic">Podcast cinematic</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="captionTemplate">Caption style</label>
+          <select id="captionTemplate">
+            <option value="bold_highlight" selected>Bold highlight</option>
+            <option value="classic">Classic</option>
+            <option value="clean">Clean</option>
+            <option value="boxed">Boxed</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="toggle-row">
+        <label><input id="captions" type="checkbox" checked> Generate captions</label>
+        <label><input id="watermark" type="checkbox" checked> PokuAI watermark</label>
+      </div>
+
+      <div class="output-picker">
+        <div>
+          <small>SAVE CLIPS TO</small>
+          <strong id="outputPath">Default Videos / PokuAI folder</strong>
+        </div>
+        <button id="chooseOutput" class="button quiet" type="button">
+          Change
+        </button>
+      </div>
+
+      <button id="startButton" class="button primary full" type="button">
+        ✦ Create my clips
+      </button>
+
+      <button id="cancelButton" class="button cancel full" type="button" hidden>
+        Cancel processing
+      </button>
+    </section>
+
+  </div>
+
+  <section class="panel progress-panel">
+    <div class="panel-heading">
+      <div><span class="step">03</span><h3>Processing</h3></div>
+      <span class="progress-status" id="progressStatus">READY</span>
+    </div>
+
+    <div class="progress-meta">
+      <strong id="progressStage">Your next clips start here.</strong>
+      <span id="progressPercent">0%</span>
+    </div>
+
+    <div class="progress-track">
+      <div id="progressBar"></div>
+    </div>
+
+    <div class="log-line" id="logLine">
+      Choose a local video or paste a supported YouTube link to begin.
+    </div>
+  </section>
+
+  <section class="panel results-panel" id="resultsPanel" hidden>
+    <div class="panel-heading">
+      <div><span class="step">04</span><h3>Your clips</h3></div>
+      <button id="openOutput" class="button quiet" type="button">
+        Open output folder ↗
+      </button>
+    </div>
+    <div id="clipsList" class="clips-list"></div>
+  </section>
+
+</section>
+
+<section id="downloadsView" class="view" hidden>
+  <div class="intro">
+    <div>
+      <h2>Your finished <em>creations.</em></h2>
+      <p>Clips are saved locally on your device.</p>
+    </div>
+  </div>
+
+  <div class="panel empty-downloads" id="downloadsEmpty">
+    <div class="empty-icon">▣</div>
+    <h3>No clips in this session yet</h3>
+    <p>Run SmartCut to create clips. Finished files will appear here.</p>
+    <button id="backToSmartCut" class="button primary" type="button">
+      Open SmartCut
+    </button>
+  </div>
+
+  <div id="downloadsList" class="clips-list"></div>
+</section>
+
+<footer>
+  <span>POKUAI · LOCAL ENGINE</span>
+  <span>Less editing. More creating.</span>
+</footer>
+
+</main>
+</div>
+</body>
+</html>

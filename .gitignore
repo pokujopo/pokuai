@@ -67,3 +67,10 @@ pokuai_standalone_migration.py
 
 # All temporary PokuAI development patch scripts
 pokuai_*_patch*.py
+
+# PokuAI desktop dependencies and build output
+desktop/node_modules/
+desktop/dist/
+engine-dist/
+.pokuai-patch2-recovery-*/
+.pokuai-workbench-patch2-backup-*/

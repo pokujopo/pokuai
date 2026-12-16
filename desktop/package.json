@@ -1,0 +1,70 @@
+{
+  "name": "pokuai-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PokuAI SmartCut Desktop Workbench",
+  "main": "main.cjs",
+  "scripts": {
+    "dev": "electron .",
+    "start": "electron .",
+    "dist:linux": "electron-builder --linux AppImage deb",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "latest"
+  },
+  "build": {
+    "appId": "online.pokuai.workbench",
+    "productName": "PokuAI",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "index.html",
+      "renderer.js",
+      "styles.css",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../engine-dist/pokuai-engine",
+        "to": "pokuai-engine",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "artifactName": "PokuAI-${version}-${arch}.${ext}",
+    "linux": {
+      "category": "AudioVideo",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "maintainer": "PokuAI <support@pokuai.online>",
+      "syncDesktopName": true
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "homepage": "https://pokuai.online",
+  "author": {
+    "name": "PokuAI",
+    "email": "support@pokuai.online",
+    "url": "https://pokuai.online"
+  },
+  "desktopName": "online.pokuai.workbench"
+}
