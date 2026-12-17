@@ -40,12 +40,31 @@ jobs:
           cp docs/assets/*.svg site/assets/diagrams/
           touch site/.nojekyll
 
-          TAG="$(gh release view --repo pokujopo/pokuai --json tagName --jq .tagName)"
-          test -n "$TAG"
+          RELEASES_JSON="$(gh release list --repo pokujopo/pokuai \
+            --limit 100 \
+            --json tagName,publishedAt,isDraft,isPrerelease)"
+          TAG="$(printf '%s' "$RELEASES_JSON" | python -c '
+          import json, re, sys
+          releases = json.load(sys.stdin)
+          pattern = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
+          eligible = []
+          for release in releases:
+              if release.get("isDraft") or release.get("isPrerelease"):
+                  continue
+              tag = release.get("tagName", "")
+              match = pattern.fullmatch(tag)
+              if match:
+                  version = tuple(int(part) for part in match.groups())
+                  eligible.append((version, tag))
+          if not eligible:
+              raise SystemExit("No published PokuAI CLI release matching vX.Y.Z was found.")
+          print(max(eligible)[1])
+          ')"
           if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Invalid PokuAI release tag: $TAG" >&2
+            echo "Invalid selected PokuAI CLI release tag: $TAG" >&2
             exit 1
           fi
+          echo "[INFO] Selected PokuAI CLI release tag: $TAG"
 
           ASSET_DIR="$RUNNER_TEMP/pokuai-release-assets"
           RELEASE_INFO="$RUNNER_TEMP/pokuai-release-info.json"
