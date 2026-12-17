@@ -269,3 +269,9 @@ The public update endpoint uses GitHub Pages for its manifest and GitHub Release
 Use `Ctrl+C` to interrupt an active local job. The CLI reports interruption and returns an interrupt exit status. Avoid force-closing the machine while FFmpeg is writing output. Keep an independent copy of irreplaceable source media.
 
 Only process video/audio you own or are authorized to use. Respect the rights and platform terms that apply to source material.
+
+## Desktop Workbench
+
+The graphical Windows/Linux application is documented separately so its controls are not confused with CLI flags. See the [PokuAI Workbench Desktop 0.1.4 user guide](DESKTOP_WORKBENCH.md) for installers, supported inputs, clip settings, framing choices, captions, watermark, Gemini key configuration, and troubleshooting.
+
+Important distinction: the Desktop Workbench accepts a supported YouTube URL as well as local video input. The CLI examples in this document use local filesystem paths; do not assume the CLI accepts the same URL inputs as the desktop application.

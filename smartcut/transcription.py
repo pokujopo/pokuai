@@ -1,11 +1,39 @@
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 
 from .config import Settings
 
 log = logging.getLogger(__name__)
+
+
+def approximate_segment_word_timestamps(
+    text: str,
+    start: float,
+    end: float,
+) -> list[dict]:
+    """Approximate per-word times when a Whisper segment has text but no word data."""
+    tokens = re.findall(r"\S+", str(text or "").strip())
+    start = float(start)
+    end = float(end)
+    if not tokens or end <= start:
+        return []
+
+    span = end - start
+    count = len(tokens)
+    timed_words = []
+    for index, token in enumerate(tokens):
+        word_start = start + span * index / count
+        word_end = start + span * (index + 1) / count
+        if word_end > word_start:
+            timed_words.append({
+                "start": word_start,
+                "end": word_end,
+                "text": token,
+            })
+    return timed_words
 
 
 class WhisperTranscriber:
@@ -92,15 +120,40 @@ class WhisperTranscriber:
             if segment.text and segment.text.strip()
         ]
         words: list[dict] = []
+        fallback_segments = 0
         for segment in segments:
+            segment_words = []
             for word in (segment.words or []):
                 if word.word.strip() and word.end > word.start:
-                    words.append({
+                    segment_words.append({
                         "start": float(word.start),
                         "end": float(word.end),
                         "text": word.word.strip(),
                     })
+
+            if not segment_words:
+                segment_words = approximate_segment_word_timestamps(
+                    segment.text,
+                    segment.start,
+                    segment.end,
+                )
+                if segment_words:
+                    fallback_segments += 1
+
+            words.extend(segment_words)
+
         words.sort(key=lambda item: item["start"])
+        if fallback_segments:
+            log.warning(
+                "Whisper returned segment text without word timestamps; "
+                "used approximate word timings for %s segment(s).",
+                fallback_segments,
+            )
+        log.info(
+            "Whisper transcription produced %s text segment(s) and %s timed word(s).",
+            len(rows),
+            len(words),
+        )
         if not rows:
             log.info(
                 "No speech detected (language=%s, probability=%.2f). "

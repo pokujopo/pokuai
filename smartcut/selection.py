@@ -166,7 +166,8 @@ def select_highlights(rows: list[dict], duration: float, settings: Settings) -> 
         if not overlaps_existing(candidate, selected):
             selected.append(candidate)
 
-    return selected
+    # Keep score for ranking, but return clips in the same order as the source video.
+    return sorted(selected, key=lambda item: item["start_seconds"])
 
 
 
@@ -249,18 +250,22 @@ def create_fixed_duration_candidates(
     ):
         raise ValueError("Clip duration must be between 15 and 600 seconds.")
 
-    clip_count = math.ceil(duration / clip_duration_seconds)
+    if isinstance(max_clips, bool) or not isinstance(max_clips, int) or max_clips < 1:
+        raise ValueError("max_clips must be a positive integer.")
 
-    if clip_count > max_clips:
-        raise ValueError(
-            f"This video would create {clip_count} clips. "
-            f"The current limit is {max_clips}; choose a longer clip duration."
-        )
+    requested_clip_count = math.ceil(duration / clip_duration_seconds)
+    clip_count = min(requested_clip_count, max_clips)
+
+    if requested_clip_count > max_clips and clip_count > 1:
+        # Distribute the permitted clips across the complete source instead of
+        # silently producing an arbitrary number or returning only its beginning.
+        last_start = max(0.0, duration - clip_duration_seconds)
+        starts = [last_start * index / (clip_count - 1) for index in range(clip_count)]
+    else:
+        starts = [index * clip_duration_seconds for index in range(clip_count)]
 
     candidates = []
-    start = 0.0
-
-    for index in range(clip_count):
+    for index, start in enumerate(starts):
         end = min(duration, start + clip_duration_seconds)
 
         candidates.append({
@@ -271,8 +276,6 @@ def create_fixed_duration_candidates(
             "reason": "Fixed-duration video segment",
             "source": "fixed_duration",
         })
-
-        start = end
 
     # Avoid producing an unnecessarily tiny final clip.
     if len(candidates) > 1:

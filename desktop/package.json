@@ -1,6 +1,6 @@
 {
   "name": "pokuai-workbench",
-  "version": "0.1.0",
+  "version": "0.1.4",
   "private": true,
   "description": "PokuAI SmartCut Desktop Workbench",
   "main": "main.cjs",
@@ -27,7 +27,8 @@
       "index.html",
       "renderer.js",
       "styles.css",
-      "package.json"
+      "package.json",
+      "assets/**/*"
     ],
     "extraResources": [
       {
@@ -46,18 +47,22 @@
         "deb"
       ],
       "maintainer": "PokuAI <support@pokuai.online>",
-      "syncDesktopName": true
+      "syncDesktopName": true,
+      "icon": "assets/pokuai-app-icon.png"
     },
     "win": {
       "target": [
         "nsis"
-      ]
+      ],
+      "icon": "assets/pokuai.ico"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "installerIcon": "assets/pokuai.ico",
+      "uninstallerIcon": "assets/pokuai.ico"
     }
   },
   "homepage": "https://pokuai.online",

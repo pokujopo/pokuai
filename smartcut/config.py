@@ -124,7 +124,14 @@ class Settings:
             output_bucket=os.getenv("SMARTCUT_B2_OUTPUT_BUCKET", "").strip(),
             gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
             gemini_model=os.getenv("SMARTCUT_GEMINI_MODEL", "gemini-3.8-flash"),
-            whisper_model=os.getenv("SMARTCUT_WHISPER_MODEL", "small").strip(),
+            whisper_model=(
+                os.getenv("SMARTCUT_WHISPER_MODEL", "").strip()
+                or (
+                    os.path.join(os.path.dirname(os.path.abspath(sys.executable)), "models", "faster-whisper-small")
+                    if os.path.isfile(os.path.join(os.path.join(os.path.dirname(os.path.abspath(sys.executable)), "models", "faster-whisper-small"), "model.bin"))
+                    else "small"
+                )
+            ),
             whisper_device=whisper_device,
             whisper_cpu_threads=_bounded_int_env("POKUAI_WHISPER_CPU_THREADS", default_threads, 1, 64),
             whisper_num_workers=_bounded_int_env("POKUAI_WHISPER_NUM_WORKERS", 1, 1, 8),

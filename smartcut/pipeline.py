@@ -129,7 +129,7 @@ class SmartCutPipeline:
             selected = create_fixed_duration_candidates(
                 duration=duration,
                 clip_duration_seconds=clip_duration,
-                max_clips=50,
+                max_clips=self.settings.max_clips,
             )
             selection_method = "fixed_duration"
 
@@ -143,6 +143,9 @@ class SmartCutPipeline:
 
         if not selected:
             raise RuntimeError("No suitable clips could be created from this video.")
+
+        # Selection ranks by relevance; rendered files must follow source-video time.
+        selected.sort(key=lambda item: item["start_seconds"])
 
         # Generate metadata for each selected clip before rendering its graphics.
         selected = generate_clip_metadata(

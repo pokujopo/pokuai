@@ -1,8 +1,15 @@
 # PokuAI configuration reference
 
-PokuAI loads the per-user `.env` file first, then checks the current working directory and project root. Values already present in the process environment take precedence because dotenv loading does not override them by default.
+PokuAI has two configuration surfaces:
 
-## Configuration file locations
+- **CLI:** reads a per-user `.env` file and process environment variables.
+- **Desktop Workbench:** exposes job settings in the graphical interface. Its optional Gemini key is stored using Electron `safeStorage`; it is not configured by editing the CLI `.env` file.
+
+The CLI and Workbench can use the same SmartCut engine concepts, but do not assume every CLI environment variable is read by the packaged Desktop application.
+
+## 1. CLI configuration file locations
+
+The CLI loads the per-user `.env` file first, then checks the current working directory and project root. Existing process environment values take precedence because dotenv loading does not override them by default.
 
 | Platform | Default path |
 |---|---|
@@ -12,7 +19,7 @@ PokuAI loads the per-user `.env` file first, then checks the current working dir
 
 Set `POKUAI_CONFIG_DIR` to use a custom directory. Keep one configuration file per operating-system user. Do not commit real `.env` files.
 
-## Core local processing
+## 2. CLI core local processing
 
 | Variable | Example/default | Meaning |
 |---|---|---|
@@ -37,11 +44,9 @@ Set `POKUAI_CONFIG_DIR` to use a custom directory. Keep one configuration file p
 | `SMARTCUT_REQUEST_TIMEOUT` | `45` | Request timeout seconds (minimum 10) |
 | `SMARTCUT_KEEP_FAILED_WORKDIRS` | `true` | Keep failed job work directories |
 
-The CLI's `--clip-duration` and `--max-clips` options override the corresponding per-job values. Framing flags such as `--facetrace` and `--blur` are per-job CLI settings; they do not require a permanent `.env` change. Use `pokuai smartcut --help` for the installed CLI defaults and accepted ranges.
+The CLI's `--clip-duration` and `--max-clips` options override the corresponding per-job values. Framing flags are per-job options and do not require a permanent `.env` change. Use `pokuai smartcut --help` for the installed CLI defaults and accepted ranges.
 
-## SmartCut framing controls
-
-These options are passed with each `pokuai smartcut VIDEO` command:
+## 3. CLI SmartCut framing controls
 
 | CLI option | Default | Meaning |
 |---|---|---|
@@ -59,7 +64,7 @@ These options are passed with each `pokuai smartcut VIDEO` command:
 
 Only one specialized style flag can be used per command. For example, `--facetrace` and `--blur` are mutually exclusive. Aspect ratio and crop controls can be used alongside a selected style.
 
-## Whisper and FFmpeg resource controls
+## 4. CLI Whisper and FFmpeg resource controls
 
 | Variable | `.env.example` value | Accepted/range |
 |---|---:|---|
@@ -71,16 +76,24 @@ Only one specialized style flag can be used per command. For example, `--facetra
 | `POKUAI_FFMPEG_THREADS` | `2` | Integer 1–64 |
 | `POKUAI_FFMPEG_PRESET` | `veryfast` | `ultrafast`, `superfast`, `veryfast`, `faster`, `fast`, `medium`, `slow` |
 
-## Optional Gemini
+## 5. Optional Gemini
+
+### CLI
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `GEMINI_API_KEY` | Empty | Enables Gemini-assisted selection/metadata where supported |
 | `SMARTCUT_GEMINI_MODEL` | `gemini-3.8-flash` | Gemini model identifier |
 
-If no key is provided, the current pipeline can use local transcript-based fallback. An API key is optional for standalone local processing.
+Without a key, the current CLI pipeline can use local transcript-based fallback. An API key is optional for standalone local processing.
 
-## Optional Backblaze B2
+### Desktop Workbench
+
+Workbench 0.1.4 provides a Settings interface for an optional Gemini API key. The Electron main process uses `safeStorage` to protect the saved key; the raw key is not returned to the renderer as a normal settings value. Protection depends on the host operating system's credential facilities. Linux may require an available and unlocked desktop keyring/secret service.
+
+The Desktop key is managed by the application and is separate from the CLI `.env` file. Gemini-assisted operations require internet access and may send relevant transcript/metadata content to Google's Gemini service. Do not configure Gemini for confidential content unless such processing is permitted.
+
+## 6. Optional Backblaze B2 (CLI integration)
 
 | Variable | Meaning |
 |---|---|
@@ -91,11 +104,11 @@ If no key is provided, the current pipeline can use local transcript-based fallb
 | `SMARTCUT_B2_SOURCE_BUCKET` | Source bucket name |
 | `SMARTCUT_B2_OUTPUT_BUCKET` | Output bucket name |
 
-Install the optional B2 dependencies before selecting B2 storage. Keep credentials private and grant only the access required by the configured buckets.
+Install the optional B2 dependencies before selecting B2 storage. Keep credentials private and grant only the access required by the configured buckets. Local storage remains the default.
 
-## Optional legacy worker integration
+## 7. Optional legacy worker integration
 
-The configuration model retains these settings for the optional legacy Laravel worker integration:
+The CLI configuration model retains these settings for an optional legacy Laravel worker integration:
 
 - `LARAVEL_API_BASE_URL`
 - `SMARTCUT_WORKER_TOKEN`
@@ -103,9 +116,9 @@ The configuration model retains these settings for the optional legacy Laravel w
 - `SMARTCUT_POLL_INTERVAL`
 - `SMARTCUT_HEARTBEAT_INTERVAL`
 
-The normal standalone CLI does not require a Laravel server or worker token.
+The normal standalone CLI and Desktop Workbench local workflow do not require a Laravel server or worker token.
 
-## Update service
+## 8. CLI update service
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -115,8 +128,12 @@ The normal standalone CLI does not require a Laravel server or worker token.
 | `POKUAI_UPDATE_CHECK` | `enabled` | Set to `0`, `false`, `off`, or `disabled` to disable checks |
 | `POKUAI_NO_BANNER` | Unset | Set to `1` to suppress the CLI banner |
 
-The updater validates HTTPS, the configured/official manifest host, an allowed wheel URL (the manifest host or the official `github.com/pokujopo/pokuai` GitHub Release asset path), the `.whl` extension, and a 64-character SHA-256 checksum. Downloads are limited to 50 MiB. The default manifest is `https://pokujopo.github.io/pokuai/releases/latest.json`.
+The CLI updater validates HTTPS, the configured/official manifest host, an allowed official wheel URL, the `.whl` extension, and a 64-character SHA-256 checksum. Downloads are limited to 50 MiB. The default manifest is `https://pokujopo.github.io/pokuai/releases/latest.json`.
 
-## Example configuration
+These variables configure the CLI updater, not Workbench installer updates. Workbench users install a newer desktop version from the GitHub Releases page.
+
+## 9. Example CLI configuration
 
 Start with the committed `.env.example` and edit only values you need. Do not put quotation marks around simple values unless they are required by the value itself. Restart the CLI command after changing the environment file.
+
+Never commit `.env` files, API keys, B2 credentials, tokens, or other secrets.

@@ -21,7 +21,7 @@ classifiers = [
   "Operating System :: MacOS",
 ]
 dependencies = [
-  "yt-dlp>=2025.1.0",
+  "yt-dlp[default]>=2025.1.0",
   "faster-whisper>=1.1.0",
   "av<19",
   "google-genai>=1.0.0",
@@ -43,3 +43,7 @@ include = ["smartcut*"]
 
 [tool.setuptools.package-data]
 smartcut = ["models/*.tflite", "assets/templates/*.svg"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+  <defs>
+    <linearGradient id="pokuai" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c9f36b"/>
+      <stop offset="0.52" stop-color="#7ce2cd"/>
+      <stop offset="1" stop-color="#28bfa1"/>
+    </linearGradient>
+    <linearGradient id="swoosh" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c9f36b"/>
+      <stop offset="1" stop-color="#7ce2cd"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(24 20) scale(.62)">
+    <path d="M112 78c0-18 14-32 32-32h164c88 0 146 58 146 143s-58 143-146 143h-61v-72h61c44 0 72-27 72-71s-28-71-72-71H184v321h-72V78z" fill="url(#pokuai)"/>
+    <path d="M227 164c0-13 14-21 25-14l105 68c10 7 10 21 0 28l-105 68c-11 7-25-1-25-14V164z" fill="#090d0a"/>
+    <path d="M70 126V92c0-27 22-49 49-49h34v22h-34c-15 0-27 12-27 27v34H70zm372 260v34c0 27-22 49-49 49h-34v-22h34c15 0 27-12 27-27v-34h22z" fill="url(#pokuai)"/>
+    <g fill="#7ce2cd"><rect x="374" y="330" width="17" height="17" rx="2"/><rect x="397" y="352" width="17" height="17" rx="2"/><rect x="350" y="354" width="17" height="17" rx="2"/></g>
+    <path d="M427 286c6 18 15 27 33 33-18 6-27 15-33 33-6-18-15-27-33-33 18-6 27-15 33-33z" fill="#eaf0e8"/>
+  </g>
+  <text x="390" y="223" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="168" font-weight="760" letter-spacing="-8" fill="#eaf0e8">Poku<tspan fill="#c9f36b">AI</tspan></text>
+  <path d="M394 271c190-48 430-40 708 4" fill="none" stroke="url(#swoosh)" stroke-width="9" stroke-linecap="round"/>
+</svg>

@@ -6,37 +6,81 @@
 
 Developed by **John Elius Ndunguru** · From **ProgrammingTz**
 
-[Website](https://pokujopo.github.io/pokuai/) · [Installation](docs/INSTALLATION.md) · [User Guide](docs/USER_GUIDE.md) · [Configuration](docs/CONFIGURATION.md)
+[Website](https://pokujopo.github.io/pokuai/) · [Installation](docs/INSTALLATION.md) · [Desktop Workbench Guide](docs/DESKTOP_WORKBENCH.md) · [CLI User Guide](docs/USER_GUIDE.md)
 
 [![CI](https://github.com/pokujopo/pokuai/actions/workflows/ci.yml/badge.svg)](https://github.com/pokujopo/pokuai/actions/workflows/ci.yml)
 
 </div>
 
-PokuAI turns a local video file into short clips with captions. Processing runs on the user's computer by default: source videos and generated clips use local filesystem storage. Faster-Whisper model files are downloaded on first use. Gemini-assisted metadata and Backblaze B2 storage are optional integrations.
+PokuAI provides two ways to run its SmartCut video engine:
 
-> **Development status:** Linux and Windows native installation and CLI checks have been performed. The current development source includes the restored SmartCut framing flags, and Face Tracking has been exercised successfully on a local test video in the Linux/WSL development environment. A successful local test is not a guarantee that every camera angle, codec, resolution, or video will track identically. macOS native testing remains deferred. Do not treat an untagged development checkout as a published release.
+- **PokuAI Workbench Desktop** — a Windows and Linux desktop application with a bundled engine and media runtime. The 0.1.4 installers include the Faster-Whisper Small model so the core transcription model does not need to be downloaded on first launch.
+- **PokuAI CLI** — a standalone command-line installation for users and developers who prefer terminal-based processing and configuration.
 
-## Features
+Both are local-first. Local source files and rendered clips are processed and stored on the user's computer by default. Optional YouTube URL input uses the bundled download tools and requires internet access. Gemini assistance is optional; when enabled, relevant transcript or metadata content may be sent to Google's Gemini service. Do not enable it for confidential media unless that use is permitted.
+
+> **Version note:** the Desktop Workbench version (`desktop/package.json`) and Python CLI/package version (`pyproject.toml`) are independent. Workbench 0.1.4 does not mean the CLI package has the same version. Check each package's own version output and the corresponding release notes.
+>
+> **Release status:** Windows and Linux Workbench 0.1.4 installers have been built and tested locally. A successful local test does not guarantee identical behavior for every device, video, codec, or Linux distribution. Do not treat a local build or an untagged source checkout as a published GitHub release.
+
+## Workbench features
+
+- Import a local video file or provide a supported YouTube URL.
+- Generate a user-selected maximum number of clips, with chronological output ordering.
+- Choose clip duration and output aspect ratio.
+- Select framing styles including Face Tracking, blurred background, clean canvas, split screen, and podcast cinematic.
+- Choose a caption style or disable captions.
+- Enable or disable the PokuAI watermark.
+- Use local transcript-based processing without a Gemini key; Gemini assistance is optional.
+- Open the PokuAI website from the application using the system browser.
+
+See the [Desktop Workbench Guide](docs/DESKTOP_WORKBENCH.md) for installation and operation details.
+
+## CLI features
 
 - Local video-file input and local output by default.
 - Speech transcription with Faster-Whisper.
 - Speech-highlight selection with a local fallback when `GEMINI_API_KEY` is not configured.
-- Clip rendering and captions through FFmpeg.
+- FFmpeg clip rendering and captions.
 - MediaPipe face detection and face-following Smart Fullscreen Crop.
-- Selectable framing styles: face-tracked fullscreen crop, blurred background, clean canvas, split screen, and podcast cinematic.
+- Framing styles: `smart_fullscreen_crop`, `original_blur_background`, `clean_canvas`, `split_screen`, and `podcast_cinematic`.
 - Output aspect ratios: `9:16`, `1:1`, `4:5`, and `16:9`.
-- Optional Gemini-generated clip metadata.
-- Optional Backblaze B2 storage adapter.
-- CLI diagnostics, branding, and release-update checks.
+- Optional Gemini-generated clip metadata, Backblaze B2 storage, and SVG design rendering.
+- CLI diagnostics and release-update checks.
 
-## Quick start
+## Quick start — Desktop Workbench
+
+Download the matching installer from the [PokuAI GitHub Releases page](https://github.com/pokujopo/pokuai/releases) when the Workbench release is published:
+
+| Platform | Installer |
+|---|---|
+| Windows x64 | `PokuAI-0.1.4-x64.exe` |
+| Linux x64 | `PokuAI-0.1.4-x86_64.AppImage` or `PokuAI-0.1.4-amd64.deb` |
+
+Linux AppImage:
+
+```bash
+chmod +x PokuAI-0.1.4-x86_64.AppImage
+./PokuAI-0.1.4-x86_64.AppImage
+```
+
+Linux Debian/Ubuntu package:
+
+```bash
+sudo apt install ./PokuAI-0.1.4-amd64.deb
+```
+
+Windows: run `PokuAI-0.1.4-x64.exe` and follow the installer. The installer can create Start Menu and desktop shortcuts.
+
+See [Installation](docs/INSTALLATION.md) and the [Desktop Workbench Guide](docs/DESKTOP_WORKBENCH.md). The release page is authoritative for which assets have actually been published.
+
+## Quick start — CLI
 
 ### Linux (Ubuntu/Debian)
 
 ```bash
 sudo apt update
 sudo apt install -y python3-venv ffmpeg git
-# From the PokuAI repository directory:
 chmod +x install.sh
 ./install.sh
 pokuai doctor
@@ -44,18 +88,17 @@ pokuai doctor
 
 ### Windows (PowerShell)
 
-Install 64-bit Python 3.11–3.14 and Git. FFmpeg and FFprobe must be available on `PATH` (the installer can optionally use `winget` where supported).
+Install 64-bit Python 3.11–3.14 and Git. Ensure FFmpeg and FFprobe are available on `PATH` (the installer can optionally use `winget` where supported).
 
 ```powershell
-# From the PokuAI repository directory:
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 .\install.ps1
 pokuai doctor
 ```
 
-See the full [installation guide](docs/INSTALLATION.md), including storage requirements and troubleshooting.
+See the [CLI installation guide](docs/INSTALLATION.md) and [CLI user guide](docs/USER_GUIDE.md).
 
-## First SmartCut job
+## CLI example
 
 Linux:
 
@@ -79,40 +122,16 @@ pokuai smartcut "$env:USERPROFILE\Videos\source.mp4" `
   --output-dir "$env:USERPROFILE\Videos\PokuAI-output"
 ```
 
-PokuAI prints the job ID, manifest path, and output directory when processing completes. The selected Whisper model is downloaded on first use and reused from the local model cache afterwards.
-
-## Video framing and Face Tracking
-
-The basic command uses the engine's default framing behavior and does not ask interactive questions:
-
-```bash
-pokuai smartcut video.mp4
-```
-
-Add one framing option when you want to override the default:
-
-```bash
-# Face Tracking: follow the detected face and fill the selected frame by cropping.
-# No blurred background is added by this mode.
-pokuai smartcut video.mp4 --facetrace --aspect-ratio 9:16
-
-# Original blurred-background layout (--brur is also accepted as an alias).
-pokuai smartcut video.mp4 --blur --aspect-ratio 9:16
-
-# Other available framing styles.
-pokuai smartcut video.mp4 --clean-canvas --aspect-ratio 9:16
-pokuai smartcut video.mp4 --split-screen --aspect-ratio 9:16
-pokuai smartcut video.mp4 --podcast-cinematic --aspect-ratio 16:9
-```
-
-Available aspect ratios are `9:16` (vertical), `1:1` (square), `4:5` (portrait), and `16:9` (landscape). The framing switches are mutually exclusive: select one named style per command. The same styles can be selected explicitly with `--framing-style`; see the [User Guide](docs/USER_GUIDE.md) for all values and crop controls.
+The CLI's first use downloads its selected Faster-Whisper model and reuses the local model cache afterwards. This differs from the Workbench 0.1.4 package, which bundles the Small model.
 
 ## Documentation
 
-- [Installation guide](docs/INSTALLATION.md)
-- [Complete user guide](docs/USER_GUIDE.md)
+- [Installation guide — Desktop and CLI](docs/INSTALLATION.md)
+- [Desktop Workbench user guide](docs/DESKTOP_WORKBENCH.md)
+- [CLI user guide](docs/USER_GUIDE.md)
 - [Configuration reference](docs/CONFIGURATION.md)
-- [GitHub and release process](docs/RELEASE_PROCESS.md)
+- [Release process](docs/RELEASE_PROCESS.md)
+- [Changelog](CHANGELOG.md)
 - [Architecture diagram](docs/assets/architecture.svg)
 - [Installation flow diagram](docs/assets/installation-flow.svg)
 - [SmartCut pipeline diagram](docs/assets/smartcut-pipeline.svg)
@@ -120,32 +139,23 @@ Available aspect ratios are `9:16` (vertical), `1:1` (square), `4:5` (portrait),
 
 ## Resource and storage requirements
 
-The installers enforce a **5 GiB minimum free-space threshold** on the installation and temporary-storage filesystem and recommend **8 GiB or more**. Pip cache and temporary files are placed in persistent PokuAI directories to avoid small RAM-backed `/tmp` filesystems. Actual space and processing time depend on the operating system, Python wheels, Whisper model, source video, and output settings. Face analysis and rendering add processing work, especially for long clips and high-resolution sources.
+The CLI installers enforce a **5 GiB minimum free-space threshold** on the installation and temporary-storage filesystem and recommend **8 GiB or more**. Workbench installers are much larger because they include a packaged Python/ML engine, FFmpeg/FFprobe, download tools, and the Faster-Whisper Small model. Reserve enough free disk space for the installer, extracted application, and working files; actual requirements depend on the operating system and input/output media.
 
-## Optional integrations
+Workbench processing is local by default. The source and generated clips are written to local storage. YouTube URL input requires internet access to retrieve the source. Gemini is optional and requires a user-provided API key and internet access.
+
+## Optional CLI integrations
 
 - **Gemini:** set `GEMINI_API_KEY` to enable Gemini-assisted highlight selection/metadata where supported. Without it, the local transcript-based fallback is used.
-- **Backblaze B2:** install the optional B2 dependencies and configure the B2 variables. Local storage remains the default.
-- **SVG design rendering:** install the optional `design` extra only when the SVG overlay rendering feature is required.
+- **Backblaze B2:** install optional B2 dependencies and configure the B2 variables. Local storage remains the default.
+- **SVG design rendering:** install the optional `design` extra only when SVG overlay rendering is required.
 
-See [Configuration](docs/CONFIGURATION.md) for details. Never commit `.env` files, API keys, tokens, private source videos, or generated media.
+See [Configuration](docs/CONFIGURATION.md). Never commit `.env` files, API keys, tokens, private source videos, or generated media.
 
-## Updates
+## CLI updates and Workbench releases
 
-The CLI supports `pokuai update-check` and `pokuai update`. Update notices are non-blocking and successful checks are cached. The updater validates HTTPS, release metadata, the permitted wheel host, and the wheel SHA-256 before installing. The default manifest is `https://pokujopo.github.io/pokuai/releases/latest.json`.
+The CLI supports `pokuai update-check` and `pokuai update`. Its default manifest is `https://pokujopo.github.io/pokuai/releases/latest.json`; the manifest and website are delivered through GitHub Pages, while the matching CLI wheel is attached to a GitHub Release.
 
-**Update delivery uses GitHub Pages and GitHub Releases; no VPS is required.** GitHub Pages hosts the website and `releases/latest.json`. The manifest points to the matching wheel asset attached to the official `pokujopo/pokuai` GitHub Release. See [Release process](docs/RELEASE_PROCESS.md).
-
-## Development status and platforms
-
-| Platform | Current status |
-|---|---|
-| Linux x86-64 | Native installation and CLI checks passed; Face Tracking exercised on a local test video in the current development source |
-| Windows x86-64 | Native installation, doctor, CLI help, and a previous SmartCut end-to-end sample passed; re-test the new framing flags on Windows before the next release |
-| macOS Apple Silicon | Native testing deferred; not currently claimed as validated |
-| macOS Intel | Not currently a validated release target; MediaPipe support may be limited |
-
-The package metadata declares Python `>=3.11,<3.15`. Confirm the current platform and Python version against the installation guide before reporting compatibility.
+The Workbench has a separate installer workflow: `.github/workflows/workbench-release.yml`. It builds Windows and Linux installers. A tag matching `workbench-v*` (for example, `workbench-v0.1.4`) triggers the build and GitHub Release publishing job. A manual workflow dispatch builds and uploads Actions artifacts but does not by itself publish a GitHub Release. See [Release process](docs/RELEASE_PROCESS.md).
 
 ## License
 

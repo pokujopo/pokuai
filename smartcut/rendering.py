@@ -509,6 +509,19 @@ def create_ass_file(
                 )
 
 
+def _build_ass_filter_path(ass_path: Path) -> str:
+    """Return an FFmpeg ASS filter with a correctly escaped filename.
+
+    FFmpeg filter options use ':' as an option separator. On Windows this
+    otherwise splits the drive letter (for example C:/...) and FFmpeg then
+    misreads the remainder as the original_size option.
+    """
+    filter_path = ass_path.resolve().as_posix()
+    filter_path = filter_path.replace(":", r"\:")
+    filter_path = filter_path.replace("'", r"\'")
+    return f"ass=filename='{filter_path}'"
+
+
 def build_video_filter(
     video_info: dict,
     ass_path: Path,
@@ -545,7 +558,7 @@ def build_video_filter(
     target_ratio = target_width / target_height
 
     dimensions = f"{target_width}:{target_height}"
-    ass_filter = f"ass={ass_path.as_posix()}"
+    ass_filter = _build_ass_filter_path(ass_path)
 
     zoom_scale = (
         f"scale=ceil(iw*{zoom_expr}/2)*2:"
@@ -731,7 +744,7 @@ def build_news_update_filter(
 
     fps = int(settings.output_fps)
     dimensions = f"{width}:{height}"
-    ass_filter = f"ass={ass_path.as_posix()}"
+    ass_filter = _build_ass_filter_path(ass_path)
 
     filters = [
         f"[1:v]scale={dimensions}:flags=lanczos,setsar=1[news_bg]",

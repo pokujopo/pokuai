@@ -36,7 +36,7 @@
       </div>
     </div>
 
-    <a href="https://pokujopo.github.io/pokuai/" target="_blank" rel="noreferrer">
+    <a href="https://pokuai.online" target="_blank" rel="noreferrer">
       PokuAI website ↗
     </a>
   </div>
@@ -185,6 +185,22 @@
           Change
         </button>
       </div>
+
+      <details class="gemini-settings">
+        <summary>
+          <span>Gemini AI settings</span>
+          <span class="gemini-optional">OPTIONAL</span>
+        </summary>
+        <p>Use your own Gemini API key for AI-assisted highlight selection and clip metadata. Leave it empty to use local processing.</p>
+        <div class="gemini-key-row">
+          <input id="geminiApiKey" type="password" placeholder="Paste Gemini API key" autocomplete="off" spellcheck="false">
+          <button id="saveGeminiKey" class="button secondary" type="button">Save key</button>
+        </div>
+        <div class="gemini-key-footer">
+          <small id="geminiStatus">Checking secure key storage…</small>
+          <button id="removeGeminiKey" class="button quiet" type="button">Remove saved key</button>
+        </div>
+      </details>
 
       <button id="startButton" class="button primary full" type="button">
         ✦ Create my clips

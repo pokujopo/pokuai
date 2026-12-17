@@ -11,6 +11,9 @@ contextBridge.exposeInMainWorld("pokuai", {
     ipcRenderer.invoke("pokuai:cancel-smartcut"),
   openPath: value =>
     ipcRenderer.invoke("pokuai:open-path", value),
+  geminiStatus: () => ipcRenderer.invoke("pokuai:gemini-status"),
+  saveGeminiApiKey: value => ipcRenderer.invoke("pokuai:gemini-save", value),
+  clearGeminiApiKey: () => ipcRenderer.invoke("pokuai:gemini-clear"),
 
   onJobEvent: callback => {
     const listener = (_event, payload) => callback(payload);

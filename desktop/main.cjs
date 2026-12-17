@@ -3,7 +3,8 @@ const {
   BrowserWindow,
   dialog,
   ipcMain,
-  shell
+  shell,
+  safeStorage
 } = require("electron");
 
 const {
@@ -20,6 +21,78 @@ let mainWindow = null;
 let activeChild = null;
 let activeJobId = null;
 let lastOutputDirectory = null;
+
+function geminiApiKeyPath() {
+  return path.join(app.getPath("userData"), "gemini-api-key.enc");
+}
+
+async function geminiEncryptionAvailable() {
+  if (typeof safeStorage.isAsyncEncryptionAvailable !== "function") return false;
+  if (!(await safeStorage.isAsyncEncryptionAvailable())) return false;
+  if (process.platform === "linux" && typeof safeStorage.getSelectedStorageBackend === "function") {
+    const backend = safeStorage.getSelectedStorageBackend();
+    if (backend === "basic_text" || backend === "unknown") return false;
+  }
+  return true;
+}
+
+async function readGeminiApiKey() {
+  const keyPath = geminiApiKeyPath();
+  if (!fs.existsSync(keyPath)) return "";
+  if (!(await geminiEncryptionAvailable())) {
+    throw new Error("Secure storage is unavailable. Configure a system password manager and try again.");
+  }
+  const encrypted = fs.readFileSync(keyPath);
+  const decrypted = await safeStorage.decryptStringAsync(encrypted);
+  if (!decrypted || typeof decrypted.result !== "string") {
+    throw new Error("The saved Gemini API key could not be decrypted.");
+  }
+  if (decrypted.shouldReEncrypt) {
+    const refreshed = await safeStorage.encryptStringAsync(decrypted.result);
+    fs.writeFileSync(keyPath, refreshed);
+  }
+  return decrypted.result;
+}
+
+async function saveGeminiApiKey(value) {
+  if (typeof value !== "string") {
+    throw new Error("Gemini API key must be text.");
+  }
+  const key = value.trim();
+  if (!key) throw new Error("Paste a Gemini API key or use Remove saved key.");
+  if (key.length > 2048) throw new Error("Gemini API key is too long.");
+  if (!(await geminiEncryptionAvailable())) {
+    throw new Error("Secure storage is unavailable on this system; the key was not saved.");
+  }
+
+  const keyPath = geminiApiKeyPath();
+  fs.mkdirSync(path.dirname(keyPath), { recursive: true });
+  const encrypted = await safeStorage.encryptStringAsync(key);
+  fs.writeFileSync(keyPath, encrypted);
+  return { configured: true };
+}
+
+function clearGeminiApiKey() {
+  const keyPath = geminiApiKeyPath();
+  if (fs.existsSync(keyPath)) fs.rmSync(keyPath, { force: true });
+  return { configured: false };
+}
+
+// External links are opened by the operating system browser, never in an app child window.
+app.on("web-contents-created", (_event, contents) => {
+  contents.setWindowOpenHandler(({ url }) => {
+    try {
+      const target = new URL(url);
+      const allowedHosts = new Set(["pokuai.online", "www.pokuai.online", "pokujopo.github.io"]);
+      if (target.protocol === "https:" && allowedHosts.has(target.hostname.toLowerCase())) {
+        void shell.openExternal(target.toString()).catch(() => {});
+      }
+    } catch {
+      // Invalid or non-HTTPS external destinations remain blocked.
+    }
+    return { action: "deny" };
+  });
+});
 
 function downloadHistoryPath() {
   return path.join(app.getPath("userData"), "clip-history.json");
@@ -190,7 +263,10 @@ function engineEnv(launch) {
     ].filter(Boolean).join(path.delimiter),
     PYTHONUNBUFFERED: "1",
     POKUAI_NO_BANNER: "1",
-    POKUAI_STORAGE_DRIVER: "local"
+    POKUAI_STORAGE_DRIVER: "local",
+    SMARTCUT_WHISPER_MODEL: app.isPackaged
+      ? path.join(launch.engineDir, "models", "faster-whisper-small")
+      : (process.env.SMARTCUT_WHISPER_MODEL || "")
   };
 }
 
@@ -198,8 +274,9 @@ function engineStatus() {
   try {
     const launch = engineLaunch();
 
+    // Run a real dependency check in packaged mode, not only --version.
     const checkArgs = app.isPackaged
-      ? ["--version"]
+      ? ["doctor"]
       : [
           "-c",
           "import smartcut.local_runner; print('PokuAI SmartCut source available')"
@@ -211,7 +288,7 @@ function engineStatus() {
       {
         cwd: app.isPackaged ? app.getPath('userData') : projectRoot,
         encoding: "utf8",
-        timeout: 20000,
+        timeout: app.isPackaged ? 45000 : 20000,
         env: engineEnv(launch)
       }
     );
@@ -234,9 +311,12 @@ function engineStatus() {
       };
     }
 
+    const detectedVersion = String(check.stdout || "").match(/^Version:\s*(.+)$/m);
     return {
       ready: true,
-      version: "PokuAI SmartCut source"
+      version: app.isPackaged
+        ? `PokuAI ${detectedVersion?.[1] || "engine ready"}`
+        : "PokuAI SmartCut source"
     };
   } catch (error) {
     return {
@@ -292,6 +372,19 @@ function validYouTubeURL(value) {
     return false;
   }
 }
+
+ipcMain.handle("pokuai:gemini-status", async () => ({
+  configured: fs.existsSync(geminiApiKeyPath()),
+  encryptionAvailable: await geminiEncryptionAvailable()
+}));
+
+ipcMain.handle("pokuai:gemini-save", async (_event, value) => {
+  return saveGeminiApiKey(value);
+});
+
+ipcMain.handle("pokuai:gemini-clear", () => {
+  return clearGeminiApiKey();
+});
 
 ipcMain.handle("pokuai:initial-state", () => {
   lastOutputDirectory = outputDirectory();
@@ -558,18 +651,28 @@ ipcMain.handle("pokuai:start-smartcut", async (_event, request) => {
     outputDirectory: outDir
   });
 
+  const childEnvironment = {
+    ...engineEnv(launch),
+    POKUAI_OUTPUT_DIR: outDir,
+    SMARTCUT_WORKSPACE: workDir
+  };
+  const storedGeminiApiKey = await readGeminiApiKey();
+  if (storedGeminiApiKey) {
+    childEnvironment.GEMINI_API_KEY = storedGeminiApiKey;
+  } else if (app.isPackaged) {
+    delete childEnvironment.GEMINI_API_KEY;
+  }
+
   const child = spawn(
     launch.command,
     args,
     {
-      cwd: projectRoot,
+      // app.asar is a virtual archive, not a real working directory.
+      // The app-owned work directory is writable and exists before spawn().
+      cwd: app.isPackaged ? workDir : projectRoot,
       windowsHide: true,
       stdio: ["ignore", "pipe", "pipe"],
-      env: {
-        ...engineEnv(launch),
-        POKUAI_OUTPUT_DIR: outDir,
-        SMARTCUT_WORKSPACE: workDir
-      }
+      env: childEnvironment
     }
   );
 

@@ -1,90 +1,97 @@
-# Repository and release process
+# Repository, CI, and release process
 
-This document describes the GitHub-based build, website, and update delivery process. The static website and the update feed are published through GitHub Pages; package wheels are distributed through GitHub Releases. A VPS or external web server is not required.
+PokuAI has separate release paths for the Python CLI package and the Electron Workbench installers. Keep their version numbers and release tags distinct.
 
-## Repository and versioning
+## 1. Repository and versioning
 
 - Repository: https://github.com/pokujopo/pokuai
 - Default branch: `main`
-- Package: `pokuai-engine`
-- Version source of truth: `[project].version` in `pyproject.toml`
-- Current source checkout version: `0.2.4` (this can be ahead of the latest published release)
+- Python CLI/package version: `[project].version` in `pyproject.toml`
+- Desktop Workbench version: `version` in `desktop/package.json`
+- Workbench installer workflow: `.github/workflows/workbench-release.yml`
+- Main CI workflow: `.github/workflows/ci.yml`
 
-The source version, Git tag, and published release must match for every new release. A version number in a local checkout does not mean that version has already been published.
+The Python project and Desktop Workbench versions are independent. For the tested build discussed in this documentation, the Workbench package version is `0.1.4`; the Python package version must be read separately from `pyproject.toml`. Do not change or synchronize one version merely because the other changes.
 
-## Continuous integration
+A version in a local checkout does not prove that a release has been published. The GitHub Releases page and successful Actions run are authoritative.
 
-`.github/workflows/ci.yml` runs on pushes, pull requests, and manual dispatch. It checks the Ubuntu and Windows targets using the configured Python matrix, installs FFmpeg, installs the package, checks dependencies, compiles Python modules, and runs CLI/doctor checks.
+## 2. Continuous integration
 
-CI evidence from GitHub-hosted runners does not replace native testing of every supported computer, CPU, codec, or video. For a SmartCut framing change, also test a real local video with the intended framing flag and inspect the rendered output.
+`.github/workflows/ci.yml` runs on pushes to `main`, pull requests, and manual dispatch. It tests Ubuntu and Windows using Python 3.13, installs FFmpeg and the package, compiles Python modules, checks dependencies, runs the configured unittest suite, checks CLI help/version, and runs `pokuai doctor`.
 
-## SmartCut feature verification before release
+CI evidence does not replace native testing of each supported computer, CPU, codec, or video. For SmartCut framing changes, test real local media and inspect the rendered output.
 
-Before tagging a release that includes framing changes:
+## 3. Workbench installer workflow
 
-```bash
-git diff --check
-.venv/bin/python -m compileall -q smartcut
-pokuai smartcut --help
-```
+`.github/workflows/workbench-release.yml` builds the bundled Python engine and Electron application on a matrix:
 
-Run a local Face Tracking sample:
+| Runner | Output |
+|---|---|
+| `ubuntu-latest` | Linux x64 AppImage and Debian `.deb` |
+| `windows-latest` | Windows x64 NSIS `.exe` installer |
 
-```bash
-pokuai smartcut /path/to/video.mp4 --facetrace --aspect-ratio 9:16 --max-clips 1
-```
+The workflow installs Python, FFmpeg, Deno, PyInstaller, engine dependencies, and Electron dependencies. It runs `scripts/build_engine.py`, then packages `desktop/` with electron-builder. The bundled engine includes the Faster-Whisper Small model and media tools required by the packaged app.
 
-Run a separate blurred-background sample:
+### Workflow dispatch versus publishing a Release
 
-```bash
-pokuai smartcut /path/to/video.mp4 --blur --aspect-ratio 9:16 --max-clips 1
-```
+- **Manual `workflow_dispatch`:** builds the platform installers and uploads them as GitHub Actions artifacts. It does not publish a GitHub Release by itself.
+- **Tag push matching `workbench-v*`:** runs the same build matrix and then runs the release job, which creates/updates the matching GitHub Release and attaches the downloaded installer artifacts.
 
-Inspect the output video and the job manifest. Confirm that the manifest records the selected `framing_style`, and never commit the source video, generated clips, workspace, or logs containing private data.
+The Workbench 0.1.4 tag format is `workbench-v0.1.4`. Do not use `v0.1.4` for this workflow unless its trigger is deliberately changed.
 
-## Creating a GitHub release
+### Workbench release sequence
 
-1. Complete local tests and update `[project].version` in `pyproject.toml`.
-2. Update release notes and verify the source tree contains no secrets or user media.
-3. Commit and push the release source to `main`.
-4. Create and push a matching version tag. Replace the example with the actual version in `pyproject.toml`:
+1. Complete Windows and Linux local tests for the exact source revision.
+2. Update `desktop/package.json` version and Workbench release notes when preparing a new version. Do not change `pyproject.toml` unless the CLI package is also being released.
+3. Review `.gitignore` and `git status`; do not stage `desktop/dist/`, `desktop/node_modules/`, `engine-dist/`, local caches, backups, private media, or secrets.
+4. Run `git diff --check`, relevant Python tests, and platform-specific installer tests.
+5. Commit and push source code to `main`.
+6. After the source commit is on GitHub and the branch is in the intended state, create and push the matching Workbench tag:
 
    ```bash
-   git tag vX.Y.Z
-   git push origin vX.Y.Z
+   git tag workbench-v0.1.4
+   git push origin workbench-v0.1.4
    ```
 
-5. The release workflow builds the wheel, verifies package metadata, computes `SHA256SUMS.txt`, and creates the corresponding GitHub Release with the distribution artifacts.
-6. Review the GitHub Actions result and verify that the release contains the wheel and checksum file.
+7. Watch the **PokuAI Workbench Installers** Actions run. Confirm both Linux packages and the Windows installer were generated.
+8. Open the GitHub Release created for `workbench-v0.1.4`. Verify the filenames, sizes, and successful downloads before announcing the release.
 
-Do not push a tag until the package version, source commit, and intended release notes are correct. Do not reuse an already-published tag as a new release.
+Do not push a tag until the source commit, `desktop/package.json` version, and intended release notes are correct. Do not reuse a published tag for a different build.
 
-## GitHub Pages website and update manifest
+## 4. Workbench artifacts and file sizes
 
-The official static website is published from the repository with GitHub Pages:
+Expected 0.1.4 asset names:
+
+- `PokuAI-0.1.4-x64.exe`
+- `PokuAI-0.1.4-x86_64.AppImage`
+- `PokuAI-0.1.4-amd64.deb`
+
+Installers are large because they contain the packaged Python/ML engine, media binaries, and Faster-Whisper Small model. Do not add generated installers, `linux-unpacked`, `engine-dist`, or `desktop/dist` to ordinary Git commits. The Workbench Actions workflow builds platform binaries on GitHub-hosted runners, so developers do not need to push local installer files to the repository.
+
+ZIP-wrapping an already-compressed AppImage or XZ-compressed DEB is not expected to reduce download size materially. A future Lite package that downloads the model separately would require a separate implementation and complete retesting; it is not part of Workbench 0.1.4.
+
+## 5. CLI package release and updater
+
+The Python CLI release is separate from Workbench. Its version comes from `pyproject.toml`; its wheel, checksum, release notes, and Pages update manifest must all refer to the same CLI package build. Follow the existing Python release workflow and verify its actual trigger and outputs before creating a CLI tag. Do not assume the Workbench `workbench-v*` tag publishes the Python wheel.
+
+The public static website is published through GitHub Pages:
 
 - Website: https://pokujopo.github.io/pokuai/
-- Update manifest: https://pokujopo.github.io/pokuai/releases/latest.json
-- Package wheel: an asset attached to the matching `pokujopo/pokuai` GitHub Release.
+- CLI update manifest: https://pokujopo.github.io/pokuai/releases/latest.json
+- CLI wheel: an asset attached to the corresponding official `pokujopo/pokuai` GitHub Release.
 
-In repository **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**. The Pages workflow builds the static site from `site/` and deploys it on pushes to `main`.
+The updater validates HTTPS, version metadata, the permitted official wheel URL, the `.whl` filename, and SHA-256 before installation. `pokuai update` updates the CLI package; it does not update the Workbench desktop app.
 
-The Pages workflow also obtains the latest eligible GitHub Release wheel and checksum, verifies the wheel checksum and package metadata, and generates `releases/latest.json` for the Pages site. The manifest points to the corresponding official GitHub Release asset URL, not to a VPS and not to an unverified local wheel. The Pages deployment therefore keeps the update manifest and the published release artifact linked to the same package build.
-
-The updater defaults to the Pages manifest URL and validates HTTPS, version metadata, the allowed official wheel URL, the `.whl` filename, and SHA-256 before installation. No VPS or external web server is part of this release path.
-
-After a successful Pages deployment, verify:
+After a Pages deployment, verify:
 
 ```bash
 curl -fsS https://pokujopo.github.io/pokuai/
 curl -fsS https://pokujopo.github.io/pokuai/releases/latest.json
 ```
 
-Then verify the manifest's version, GitHub Release wheel URL, and SHA-256 against the actual downloaded release asset. Do not announce an update as available until the manifest and wheel have both been verified.
+Confirm the manifest version, wheel URL, and SHA-256 match the actual CLI release asset. Do not announce a CLI update until both manifest and wheel are verified.
 
-## Website source files
-
-The editable website files are:
+## 6. Website source files
 
 | Path | Purpose |
 |---|---|
@@ -94,21 +101,32 @@ The editable website files are:
 | `site/assets/brand/pokuai-mark.svg` | PokuAI brand mark |
 | `site/favicon.svg` | Browser tab icon |
 
-Edit these source files and push to `main`; the GitHub Pages workflow publishes the changes. Documentation diagrams are under `docs/assets/`. Video design templates are separate files under `smartcut/assets/templates/` and are not website assets.
+The Pages workflow publishes site changes from the repository. Documentation diagrams are under `docs/assets/`. Video design templates are separate files under `smartcut/assets/templates/`.
 
-## Repository safety checklist
+## 7. Release testing checklist
 
-Before every push/release:
+Before a Workbench tag:
 
-- Confirm `.env` and all secrets are ignored.
-- Confirm `.env.example` is present and contains placeholders only.
-- Confirm `work/`, `outputs/`, source videos, generated MP4s, local caches, build directories, and backups are not staged.
-- Confirm the packaged MediaPipe model file under `smartcut/models/` is included; it is required package data, not a disposable cache.
-- Run CI-equivalent checks locally where possible.
-- Verify wheel contents include `smartcut` code, SVG templates, and model data.
-- Confirm the tag equals the version in `pyproject.toml`.
-- Confirm `git diff --check` is clean and inspect `git status --short` before committing.
+- [ ] Windows installer installs, launches, and passes local video regression tests.
+- [ ] YouTube URL flow is tested with an accessible sample URL; clip maximum and chronological order are checked.
+- [ ] Clip duration, aspect ratio, framing style, caption template, captions toggle, and watermark toggle are checked.
+- [ ] Gemini key can be saved and reused, and the app still works without a key.
+- [ ] Website control opens the system browser.
+- [ ] Linux AppImage launches and completes a local SmartCut smoke test.
+- [ ] Linux DEB installs, launches, and completes a local SmartCut smoke test.
+- [ ] Bundled engine doctor passes on each tested platform.
+- [ ] Installer filenames, version, architecture, and icons are correct.
+- [ ] No installer, unpacked build, model cache, secret, or user media is staged in Git.
 
-## Current release status
+Before any push:
 
-The development documentation describes the current source tree. It does not create a Git tag or publish a release. The next public update becomes available only after the matching GitHub Release and GitHub Pages manifest have been built and deployed successfully. Check the repository's Releases page and Actions runs for the authoritative published state.
+- [ ] Confirm `.env` and all secrets are ignored.
+- [ ] Confirm `.env.example` contains placeholders only.
+- [ ] Confirm `work/`, `outputs/`, local caches, build directories, and backups are not staged.
+- [ ] Keep the packaged MediaPipe model under `smartcut/models/` when it is required package data.
+- [ ] Run relevant tests and `git diff --check`.
+- [ ] Inspect `git status --short` and the staged diff before committing.
+
+## 8. Current release status
+
+Documentation describes the source and packaging workflow; it does not create a tag or publish a release. Confirm the repository's Releases page and Actions runs for the authoritative published status.

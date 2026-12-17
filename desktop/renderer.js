@@ -219,6 +219,53 @@ byId("chooseOutput").addEventListener("click", async () => {
   }
 });
 
+async function refreshGeminiKeyStatus() {
+  const status = byId("geminiStatus");
+  if (!status) return;
+  try {
+    const state = await window.pokuai.geminiStatus();
+    if (!state.encryptionAvailable) {
+      status.textContent = "Secure key storage is unavailable on this system.";
+      return;
+    }
+    status.textContent = state.configured
+      ? "Gemini API key is securely saved."
+      : "No Gemini key saved. Local fallback is active.";
+  } catch (error) {
+    status.textContent = error.message || "Could not read Gemini key status.";
+  }
+}
+
+byId("saveGeminiKey")?.addEventListener("click", async () => {
+  const input = byId("geminiApiKey");
+  const status = byId("geminiStatus");
+  const key = input.value.trim();
+  if (!key) {
+    status.textContent = "Paste a Gemini API key first.";
+    return;
+  }
+  try {
+    await window.pokuai.saveGeminiApiKey(key);
+    input.value = "";
+    status.textContent = "Gemini API key securely saved.";
+  } catch (error) {
+    status.textContent = error.message || "Could not save Gemini API key.";
+  }
+});
+
+byId("removeGeminiKey")?.addEventListener("click", async () => {
+  const status = byId("geminiStatus");
+  try {
+    await window.pokuai.clearGeminiApiKey();
+    byId("geminiApiKey").value = "";
+    status.textContent = "Saved Gemini API key removed.";
+  } catch (error) {
+    status.textContent = error.message || "Could not remove Gemini API key.";
+  }
+});
+
+void refreshGeminiKeyStatus();
+
 byId("startButton").addEventListener("click", async () => {
   const input =
     byId("youtubeUrl").value.trim() || selectedFile;
