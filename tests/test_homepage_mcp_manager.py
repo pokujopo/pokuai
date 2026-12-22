@@ -5,6 +5,12 @@ def test_homepage_promotes_standalone_windows_mcp_manager():
     page = Path("site/index.html").read_text(encoding="utf-8")
 
     assert page.count("<!-- POKUAI_HOME_MCP_MANAGER_PROMO_V1 -->") == 1
+    hero_start = page.index('<section class="hero shell">')
+    hero_end = page.index('</section></section>', hero_start)
+    promo_start = page.index("<!-- POKUAI_HOME_MCP_MANAGER_PROMO_V1 -->")
+    benefits_start = page.index('<section class="benefit-strip shell"', promo_start)
+    assert promo_start > hero_end  # promo must not become a third hero-grid item
+    assert promo_start < benefits_start
     assert 'class="mcp-manager-promo shell"' in page
     assert 'href="mcp-manager/"' in page
     assert 'href="mcp/"' in page
