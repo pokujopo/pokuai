@@ -128,3 +128,15 @@ def test_windows_build_uses_package_launcher():
     workflow = Path(".github/workflows/mcp-manager-release.yml").read_text(encoding="utf-8")
     assert "mcp_manager/launcher.py" in workflow
     assert "--paths ." in workflow
+
+
+def test_manager_uses_existing_workbench_p_symbol_without_old_leaf_ico():
+    app = Path("mcp_manager/app.py").read_text(encoding="utf-8")
+    workflow = Path(".github/workflows/mcp-manager-release.yml").read_text(encoding="utf-8")
+
+    assert 'desktop" / "assets" / "pokuai-app-icon.png' in app
+    assert 'Path(sys._MEIPASS) / "assets" / "pokuai-app-icon.png"' in app
+    assert "self.root.iconphoto(True, self.logo_image)" in app
+    assert '--icon dist/mcp-manager/pokuai-mcp-manager.ico' in workflow
+    assert '--add-data "desktop/assets/pokuai-app-icon.png;assets"' in workflow
+    assert "pokuai.ico" not in workflow

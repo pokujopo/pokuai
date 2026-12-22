@@ -22,7 +22,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install build tools
-        run: python -m pip install --upgrade pip pyinstaller pytest
+        run: python -m pip install --upgrade pip pyinstaller pytest pillow
 
       - name: Run MCP Manager tests
         run: python -m pytest -q tests/test_mcp_manager.py
@@ -31,10 +31,22 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path "dist/mcp-manager" | Out-Null
+          @'
+          from PIL import Image
+          image = Image.open("desktop/assets/pokuai-app-icon.png").convert("RGBA")
+          image.save(
+              "dist/mcp-manager/pokuai-mcp-manager.ico",
+              format="ICO",
+              sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)],
+          )
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw "Could not create the PokuAI logo icon." }
           pyinstaller --noconfirm --clean --onefile --windowed `
             --paths . `
             --name PokuAI-MCP-Manager `
-            --icon desktop/assets/pokuai.ico `
+            --icon dist/mcp-manager/pokuai-mcp-manager.ico `
+            --add-data "desktop/assets/pokuai-app-icon.png;assets" `
             --distpath dist/mcp-manager `
             mcp_manager/launcher.py
           if ($LASTEXITCODE -ne 0) { throw "PyInstaller build failed." }

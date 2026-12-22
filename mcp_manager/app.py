@@ -57,6 +57,13 @@ def _port_open(port: int) -> bool:
         return False
 
 
+def _logo_asset_path() -> Path:
+    """Find the official PokuAI P-symbol PNG in source and PyInstaller builds."""
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        return Path(sys._MEIPASS) / "assets" / "pokuai-app-icon.png"
+    return Path(__file__).resolve().parents[1] / "desktop" / "assets" / "pokuai-app-icon.png"
+
+
 class MCPManager:
     def __init__(self, root: tk.Tk):
         self.root = root
@@ -91,14 +98,32 @@ class MCPManager:
         outer = tk.Frame(self.root, bg="#090d0a", padx=28, pady=24)
         outer.pack(fill="both", expand=True)
 
+        # POKUAI_MCP_MANAGER_BRAND_LOGO_V1: use the existing Workbench P-symbol PNG.
         header = tk.Frame(outer, bg="#090d0a")
         header.pack(fill="x", pady=(0, 20))
-        tk.Label(header, text="P O K U A I", bg="#090d0a", fg="#c9f36b",
+        brand_row = tk.Frame(header, bg="#090d0a")
+        brand_row.pack(fill="x")
+        logo_path = _logo_asset_path()
+        self.logo_image = None
+        if logo_path.is_file():
+            try:
+                logo = tk.PhotoImage(file=str(logo_path))
+                scale = max(1, (max(logo.width(), logo.height()) + 47) // 48)
+                if scale > 1:
+                    logo = logo.subsample(scale, scale)
+                self.logo_image = logo  # Keep a reference so Tk does not discard the image.
+                tk.Label(brand_row, image=self.logo_image, bg="#090d0a").pack(side="left", padx=(0, 12))
+                self.root.iconphoto(True, self.logo_image)
+            except tk.TclError:
+                self.logo_image = None
+        brand_titles = tk.Frame(brand_row, bg="#090d0a")
+        brand_titles.pack(side="left", fill="x", expand=True)
+        tk.Label(brand_titles, text="POKUAI", bg="#090d0a", fg="#c9f36b",
                  font=("Segoe UI", 12, "bold")).pack(anchor="w")
-        tk.Label(header, text="MCP MANAGER", bg="#090d0a", fg="#eaf0e8",
+        tk.Label(brand_titles, text="MCP MANAGER", bg="#090d0a", fg="#eaf0e8",
                  font=("Segoe UI", 23, "bold")).pack(anchor="w", pady=(5, 2))
         tk.Label(header, text="Manage your local PokuAI server. No Desktop Workbench required.",
-                 bg="#090d0a", fg="#9ca79d", font=("Segoe UI", 10)).pack(anchor="w")
+                 bg="#090d0a", fg="#9ca79d", font=("Segoe UI", 10)).pack(anchor="w", pady=(8, 0))
 
         engine = tk.Frame(outer, bg="#111813", highlightbackground="#334139", highlightthickness=1,
                           padx=16, pady=14)
@@ -349,6 +374,7 @@ def main() -> int:
     from tkinter import messagebox, ttk
 
     root = tk.Tk()
+
     MCPManager(root)
     root.mainloop()
     return 0
