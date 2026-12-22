@@ -46,7 +46,7 @@ jobs:
           python -m pip install . pytest
 
       - name: Check Python syntax
-        run: python -m compileall -q smartcut
+        run: python -m compileall -q smartcut mcp_manager
 
       - name: Check dependency consistency
         run: python -m pip check

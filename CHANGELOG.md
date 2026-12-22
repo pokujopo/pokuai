@@ -1,6 +1,14 @@
 # Changelog
 
 <!-- POKUAI_LEGACY_UPDATE_COMPAT_V1 -->
+## PokuAI Workbench 0.1.5
+### Improved
+- Reduced Windows/Linux installer size by no longer bundling the large Faster-Whisper Small model. The model downloads on first transcription and is cached for subsequent jobs.
+
+## PokuAI MCP Manager 0.1.0 (Windows)
+### Added
+- Added a lightweight Windows-only GUI to start/stop the local PokuAI MCP server, copy the loopback URL and copy a Claude-compatible STDIO configuration. It requires the PokuAI CLI engine and does not require Desktop Workbench.
+
 ## PokuAI CLI 0.2.6
 ### Improved
 - Moved the default update manifest to the canonical `pokuai.online` HTTPS origin.

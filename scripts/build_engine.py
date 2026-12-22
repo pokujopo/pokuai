@@ -27,6 +27,17 @@ MODULES = [
     "tokenizers",
     "huggingface_hub",
     "pydantic",
+    "mcp",
+    "mcp_types",
+    "anyio",
+    "httpx2",
+    "starlette",
+    "sse_starlette",
+    "uvicorn",
+    "jsonschema",
+    "jwt",
+    "cryptography",
+    "multipart",
 ]
 
 METADATA = [
@@ -39,6 +50,18 @@ METADATA = [
     "Pillow",
     "requests",
     "python-dotenv",
+    "mcp",
+    "mcp-types",
+    "anyio",
+    "httpx2",
+    "pydantic",
+    "starlette",
+    "sse-starlette",
+    "uvicorn",
+    "jsonschema",
+    "PyJWT",
+    "cryptography",
+    "python-multipart",
 ]
 
 
@@ -139,6 +162,18 @@ def copy_media_tool(source: Path, destination: Path) -> None:
             shutil.copy2(dll, ENGINE_DIR / dll.name)
 
 
+
+
+def should_bundle_whisper_model(value: str | None = None) -> bool:
+    """Return whether a release build should include the large Whisper model.
+
+    Default is off to keep Workbench installers smaller. Set
+    POKUAI_BUNDLE_WHISPER_MODEL=1 for offline/air-gapped bundles.
+    """
+    raw = (os.getenv("POKUAI_BUNDLE_WHISPER_MODEL", "0") if value is None else value).strip().lower()
+    if raw not in {"1", "true", "yes", "on", "0", "false", "no", "off", ""}:
+        raise ValueError("POKUAI_BUNDLE_WHISPER_MODEL must be 0/1, false/true, no/yes, or off/on.")
+    return raw in {"1", "true", "yes", "on"}
 
 
 def bundle_whisper_model():
@@ -267,7 +302,11 @@ def main():
 
     ENGINE_DIR.mkdir(parents=True, exist_ok=True)
 
-    whisper_model_dir = bundle_whisper_model()
+    if should_bundle_whisper_model():
+        whisper_model_dir = bundle_whisper_model()
+    else:
+        whisper_model_dir = None
+        print("[INFO] Faster-Whisper model is deferred until first transcription and cached locally.")
 
     ytdlp_command = common + [
         "--onefile",
@@ -338,7 +377,12 @@ def main():
         env.get("PATH", "")
     )
 
-    env["SMARTCUT_WHISPER_MODEL"] = str(ENGINE_DIR / "models" / "faster-whisper-small")
+    if whisper_model_dir is not None and (whisper_model_dir / "model.bin").is_file():
+        env["SMARTCUT_WHISPER_MODEL"] = str(whisper_model_dir)
+    else:
+        # An empty override lets Settings fall back to the model name "small";
+        # Faster-Whisper downloads it on the first transcription and caches it.
+        env.pop("SMARTCUT_WHISPER_MODEL", None)
 
     env["POKUAI_NO_BANNER"] = "1"
 

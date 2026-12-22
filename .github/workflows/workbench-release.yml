@@ -62,6 +62,8 @@ jobs:
           python -m pytest -q tests/test_pokuai_014_regressions.py
 
       - name: Build PokuAI engine
+        env:
+          POKUAI_BUNDLE_WHISPER_MODEL: "0"
         run: python scripts/build_engine.py
 
       - name: Install Electron dependencies

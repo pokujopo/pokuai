@@ -153,3 +153,9 @@ The updater uses HTTPS and validates the official release URL, the wheel filenam
 
 <!-- POKUAI_LEGACY_UPDATE_COMPAT_V1 -->
 Starting with CLI 0.2.6, `.github/workflows/pages.yml` downloads and verifies the wheel from the tagged GitHub Release, copies that exact wheel to `site/releases/wheels/`, verifies the copied SHA-256 again, and writes `latest.json` with a `https://pokuai.online/releases/wheels/...whl` URL. Keep the manifest and wheel on the same `pokuai.online` HTTPS origin: CLI 0.2.3 validates only same-host wheel URLs. Do not replace this with an arbitrary third-party host or remove the SHA-256/version checks. The GitHub Release copy remains available as the canonical release asset.
+
+## MCP Manager and model-light Workbench releases
+
+- The Windows MCP Manager is released independently with tags `mcp-manager-vX.Y.Z`, using `.github/workflows/mcp-manager-release.yml`. It is a portable controller and requires the separately installed PokuAI CLI engine; it does not bundle Workbench or SmartCut dependencies.
+- Workbench 0.1.5+ builds default to `POKUAI_BUNDLE_WHISPER_MODEL=0`, reducing installer size. Faster-Whisper downloads the selected model on first transcription and caches it. Set `POKUAI_BUNDLE_WHISPER_MODEL=1` only for offline/air-gapped bundles where the larger installer is intentional.
+- Do not publish a manager download link until the matching `mcp-manager-vX.Y.Z` release and Windows executable have been published successfully.

@@ -14,7 +14,7 @@ Developed by **John Elius Ndunguru** · From **ProgrammingTz**
 
 PokuAI provides two ways to run its SmartCut video engine:
 
-- **PokuAI Workbench Desktop** — a Windows and Linux desktop application with a bundled engine and media runtime. The 0.1.4 installers include the Faster-Whisper Small model so the core transcription model does not need to be downloaded on first launch.
+- **PokuAI Workbench Desktop** — a Windows and Linux desktop application with a bundled engine and media runtime. The 0.1.5 installers omit the large Faster-Whisper Small model; it downloads automatically when the first transcription job needs it and is cached for reuse.
 - **PokuAI CLI** — a standalone command-line installation for users and developers who prefer terminal-based processing and configuration.
 
 Both are local-first. Local source files and rendered clips are processed and stored on the user's computer by default. Optional YouTube URL input uses the bundled download tools and requires internet access. Gemini assistance is optional; when enabled, relevant transcript or metadata content may be sent to Google's Gemini service. Do not enable it for confidential media unless that use is permitted.
@@ -60,23 +60,23 @@ Download the matching installer from the [PokuAI GitHub Releases page](https://g
 
 | Platform | Installer |
 |---|---|
-| Windows x64 | `PokuAI-0.1.4-x64.exe` |
-| Linux x64 | `PokuAI-0.1.4-x86_64.AppImage` or `PokuAI-0.1.4-amd64.deb` |
+| Windows x64 | `PokuAI-0.1.5-x64.exe` |
+| Linux x64 | `PokuAI-0.1.5-x86_64.AppImage` or `PokuAI-0.1.5-amd64.deb` |
 
 Linux AppImage:
 
 ```bash
-chmod +x PokuAI-0.1.4-x86_64.AppImage
-./PokuAI-0.1.4-x86_64.AppImage
+chmod +x PokuAI-0.1.5-x86_64.AppImage
+./PokuAI-0.1.5-x86_64.AppImage
 ```
 
 Linux Debian/Ubuntu package:
 
 ```bash
-sudo apt install ./PokuAI-0.1.4-amd64.deb
+sudo apt install ./PokuAI-0.1.5-amd64.deb
 ```
 
-Windows: run `PokuAI-0.1.4-x64.exe` and follow the installer. The installer can create Start Menu and desktop shortcuts.
+Windows: run `PokuAI-0.1.5-x64.exe` and follow the installer. The installer can create Start Menu and desktop shortcuts.
 
 See [Installation](docs/INSTALLATION.md) and the [Desktop Workbench Guide](docs/DESKTOP_WORKBENCH.md). The release page is authoritative for which assets have actually been published.
 
@@ -141,6 +141,15 @@ PokuAI CLI exposes six MCP tools for capability discovery, clip creation, job st
 - [Website MCP guide](https://pokuai.online/mcp/)
 
 Start a direct local connection with `pokuai mcp serve --transport stdio`, or start a shared local endpoint with `pokuai mcp serve --transport streamable-http --host 127.0.0.1 --port 8765`.
+
+
+## Choose your PokuAI workflow
+
+- **PokuAI CLI 0.2.6** — the local video engine for terminal users, automation and MCP. The Whisper model downloads only when transcription is first needed and is cached locally.
+- **PokuAI MCP Manager 0.1.0 (Windows)** — a small GUI to start/stop the local MCP server, copy `http://127.0.0.1:8765/mcp`, and copy a Claude STDIO config. It requires the CLI engine, but not Desktop Workbench. Download it from the [MCP Manager release](https://github.com/pokujopo/pokuai/releases/tag/mcp-manager-v0.1.0).
+- **PokuAI Workbench 0.1.5** — the full desktop video-editing GUI for creators who want to select videos and configure SmartCut visually. Its installers no longer bundle the large Whisper model; it downloads on first transcription and caches it.
+
+The MCP Manager is not a video editor or a standalone engine. It is a local-only controller for the CLI MCP server. See the [Windows MCP Manager guide](docs/MCP_MANAGER_WINDOWS.md) and [30-second demo recording plan](docs/DEMO_VIDEO_SHOTLIST.md).
 
 ## Documentation
 

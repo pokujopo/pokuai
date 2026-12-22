@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d0a">
+  <meta name="description" content="Download the lightweight Windows PokuAI MCP Manager. Start a local MCP server and copy its connection URL without installing Desktop Workbench.">
+  <link rel="canonical" href="https://pokuai.online/mcp-manager/">
+  <link rel="stylesheet" href="../assets/css/pokuai.css">
+  <link rel="icon" href="../favicon.svg">
+  <title>PokuAI MCP Manager for Windows</title>
+</head>
+<body>
+  <header class="site-header"><div class="shell nav">
+    <a class="brand" href="../" aria-label="PokuAI home"><img src="../assets/brand/pokuai-mark.svg" alt=""><span class="brand-word">POKUAI</span></a>
+    <nav class="nav-links" aria-label="Main navigation"><a href="../">Home</a><a href="../features/">Features</a><a href="../docs/">Documentation</a><a href="../mcp/">MCP guide</a><a href="../releases/">Releases</a></nav>
+    <a class="nav-github" href="https://github.com/pokujopo/pokuai" target="_blank" rel="noreferrer">GitHub ↗</a>
+  </div></header>
+  <main class="shell docs-main">
+    <section class="docs-hero">
+      <div class="kicker">WINDOWS · LIGHTWEIGHT MCP UTILITY</div>
+      <h1>Manage your local MCP server.<br><span>Skip the Workbench.</span></h1>
+      <p>Start and stop the PokuAI MCP server, copy its local URL, and prepare a Claude STDIO configuration from a small Windows GUI. The video engine stays in the separate PokuAI CLI installation.</p>
+      <div class="docs-actions"><a class="button button-primary" href="https://github.com/pokujopo/pokuai/releases/tag/mcp-manager-v0.1.0">Download Windows MCP Manager ↗</a><a class="button button-quiet" href="../mcp/">Read MCP setup guide →</a></div>
+    </section>
+    <section class="docs-section"><div class="section-index">WHAT IT DOES</div><h2>A small control panel for your local PokuAI MCP server.</h2>
+      <div class="docs-grid two">
+        <article class="docs-card"><h3>Start / stop</h3><p>Manage the local Streamable HTTP server without opening a terminal.</p></article>
+        <article class="docs-card"><h3>Copy local URL</h3><p>Copy the loopback endpoint, normally <code>http://127.0.0.1:8765/mcp</code>.</p></article>
+        <article class="docs-card"><h3>Claude STDIO config</h3><p>Copy a ready configuration that points to the PokuAI CLI installed on this computer.</p></article>
+        <article class="docs-card"><h3>Local-only security</h3><p>The manager binds to <code>127.0.0.1</code>, not the LAN or public internet.</p></article>
+      </div>
+    </section>
+    <section class="docs-section docs-callout"><div class="section-index">REQUIREMENTS</div><h2>Install the PokuAI CLI engine first.</h2><p>The MCP Manager is only the GUI controller. It does not bundle the video-processing engine and does not edit videos itself. Install PokuAI CLI 0.2.5 or newer and verify it with <code>pokuai doctor</code>. You do not need Desktop Workbench, Node.js, or a separate Python installation just to run the Manager executable.</p><p><a class="text-link" href="https://pokuai.online/docs/">Open CLI installation guide ↗</a></p></section>
+    <section class="docs-section"><div class="section-index">MODEL DOWNLOAD</div><h2>Keep the initial download smaller.</h2><p>The Whisper model is downloaded only when the first transcription job needs it, then cached for later jobs. That first job requires internet access; subsequent jobs reuse the local model cache.</p></section>
+  </main>
+  <footer class="footer"><div class="shell footer-bottom"><span>© 2026 PokuAI · Made by John Elius Ndunguru</span><span><a href="https://github.com/pokujopo/pokuai/blob/main/LICENSE">MIT License</a> · <a href="https://github.com/pokujopo/pokuai">Open source</a></span></div></footer>
+</body>
+</html>

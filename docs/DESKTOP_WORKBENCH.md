@@ -1,6 +1,6 @@
-# PokuAI Workbench Desktop 0.1.4 — user guide
+# PokuAI Workbench Desktop 0.1.5 — user guide
 
-PokuAI Workbench is the graphical Windows/Linux desktop application for the PokuAI SmartCut engine. The 0.1.4 packages include a bundled Python engine, FFmpeg/FFprobe, yt-dlp, Deno, the required Python media/ML modules, and the Faster-Whisper Small model. The packaged app is designed to run without a separately installed Python, Node.js, FFmpeg, or Deno environment.
+PokuAI Workbench is the graphical Windows/Linux desktop application for the PokuAI SmartCut engine. The 0.1.5 packages include a bundled Python engine, FFmpeg/FFprobe, yt-dlp, Deno, and the required Python media/ML modules. The large Faster-Whisper model is downloaded only when the first transcription job needs it, then cached locally. The packaged app is designed to run without a separately installed Python, Node.js, FFmpeg, or Deno environment.
 
 The Workbench processes local source files and saves generated clips locally by default. YouTube URL input requires internet access to retrieve the source. Gemini assistance is optional.
 
@@ -10,15 +10,15 @@ Use the [PokuAI GitHub Releases page](https://github.com/pokujopo/pokuai/release
 
 | Platform | Release asset | Installation |
 |---|---|---|
-| Windows x64 | `PokuAI-0.1.4-x64.exe` | Run the NSIS installer. It supports choosing an installation directory and creating shortcuts. |
-| Linux x64 | `PokuAI-0.1.4-amd64.deb` | `sudo apt install ./PokuAI-0.1.4-amd64.deb` |
-| Linux x64 | `PokuAI-0.1.4-x86_64.AppImage` | Make executable with `chmod +x`, then run it. |
+| Windows x64 | `PokuAI-0.1.5-x64.exe` | Run the NSIS installer. It supports choosing an installation directory and creating shortcuts. |
+| Linux x64 | `PokuAI-0.1.5-amd64.deb` | `sudo apt install ./PokuAI-0.1.5-amd64.deb` |
+| Linux x64 | `PokuAI-0.1.5-x86_64.AppImage` | Make executable with `chmod +x`, then run it. |
 
 AppImage example:
 
 ```bash
-chmod +x PokuAI-0.1.4-x86_64.AppImage
-./PokuAI-0.1.4-x86_64.AppImage
+chmod +x PokuAI-0.1.5-x86_64.AppImage
+./PokuAI-0.1.5-x86_64.AppImage
 ```
 
 Debian/Ubuntu uninstall:
@@ -46,7 +46,7 @@ Choose how many clips the job may produce. The engine respects the requested cap
 
 ### Clip duration
 
-Choose the target duration from the options shown in the app. The available control values in the 0.1.4 interface are 30, 45, 60, 90, 120, and 180 seconds. Actual rendered length can vary slightly because clip boundaries follow detected speech/highlight segments and media timing.
+Choose the target duration from the options shown in the app. The available control values in the 0.1.5 interface are 30, 45, 60, 90, 120, and 180 seconds. Actual rendered length can vary slightly because clip boundaries follow detected speech/highlight segments and media timing.
 
 ### Aspect ratio
 
@@ -71,7 +71,7 @@ Face Tracking may fall back to configured crop positioning when a usable face tr
 
 ### Captions
 
-Captions can be enabled or disabled. When enabled, choose one of the caption templates displayed in the app. Transcription is produced by the bundled Faster-Whisper Small model. Caption timing and word availability can vary with speech clarity, background noise, language, and source audio quality.
+Captions can be enabled or disabled. When enabled, choose one of the caption templates displayed in the app. Transcription uses Faster-Whisper Small. The model is downloaded on the first transcription if it is not already cached, then reused locally. Caption timing and word availability can vary with speech clarity, background noise, language, and source audio quality.
 
 ### Watermark
 
@@ -94,7 +94,7 @@ The PokuAI website control opens `https://pokujopo.github.io/pokuai/` in the com
 - The packaged engine runs locally on the computer.
 - Local input video is read from the selected path.
 - Generated clips and job files are stored locally; choose or open the output directory shown by the application.
-- The Faster-Whisper Small model is bundled in the 0.1.4 Workbench package, so it does not need a first-run model download.
+- The Faster-Whisper Small model is not bundled in the reduced 0.1.5 Workbench package. It downloads on first transcription and is cached for later jobs.
 - YouTube URL input needs internet access to download the source.
 - Gemini-assisted features need a user-provided API key and internet access; they are optional.
 
@@ -147,4 +147,4 @@ Record the Workbench version, operating system, input type, and the exact error 
 
 ## 8. Version and updates
 
-Workbench 0.1.4 is distributed as a versioned Windows installer, Linux AppImage, and Debian package when those assets are published. To update, download the newer Workbench installer from the [GitHub Releases page](https://github.com/pokujopo/pokuai/releases) and install it. The CLI `pokuai update` command updates the separate CLI package and does not update the Workbench desktop application.
+Workbench 0.1.5 is distributed as a versioned Windows installer, Linux AppImage, and Debian package when those assets are published. To update, download the newer Workbench installer from the [GitHub Releases page](https://github.com/pokujopo/pokuai/releases) and install it. The CLI `pokuai update` command updates the separate CLI package and does not update the Workbench desktop application.

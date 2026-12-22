@@ -265,7 +265,11 @@ function engineEnv(launch) {
     POKUAI_NO_BANNER: "1",
     POKUAI_STORAGE_DRIVER: "local",
     SMARTCUT_WHISPER_MODEL: app.isPackaged
-      ? path.join(launch.engineDir, "models", "faster-whisper-small")
+      ? (
+          fs.existsSync(path.join(launch.engineDir, "models", "faster-whisper-small", "model.bin"))
+            ? path.join(launch.engineDir, "models", "faster-whisper-small")
+            : ""
+        )
       : (process.env.SMARTCUT_WHISPER_MODEL || "")
   };
 }

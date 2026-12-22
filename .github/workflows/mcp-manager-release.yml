@@ -1,0 +1,73 @@
+name: PokuAI MCP Manager for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "mcp-manager-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install build tools
+        run: python -m pip install --upgrade pip pyinstaller pytest
+
+      - name: Run MCP Manager tests
+        run: python -m pytest -q tests/test_mcp_manager.py
+
+      - name: Build portable GUI executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          pyinstaller --noconfirm --clean --onefile --windowed `
+            --name PokuAI-MCP-Manager `
+            --icon desktop/assets/pokuai.ico `
+            --distpath dist/mcp-manager `
+            mcp_manager/app.py
+          if ($LASTEXITCODE -ne 0) { throw "PyInstaller build failed." }
+          $tagVersion = ""
+          if ($env:GITHUB_REF_NAME -match '^mcp-manager-v(.+)$') { $tagVersion = $Matches[1] }
+          $sourceVersion = python -c "from mcp_manager import __version__; print(__version__)"
+          if ($tagVersion -and $tagVersion -ne $sourceVersion) {
+            throw "Tag version $tagVersion does not match manager version $sourceVersion."
+          }
+          $source = "dist/mcp-manager/PokuAI-MCP-Manager.exe"
+          $target = "dist/mcp-manager/PokuAI-MCP-Manager-$sourceVersion-windows-x64.exe"
+          if (!(Test-Path $source)) { throw "Expected manager executable missing: $source" }
+          Move-Item -LiteralPath $source -Destination $target -Force
+          & $target --self-test
+          if ($LASTEXITCODE -ne 0) { throw "Packaged MCP Manager self-test failed." }
+          Write-Host "[PASS] Packaged MCP Manager self-test."
+          $hash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $(Split-Path $target -Leaf)" | Set-Content -Encoding ascii "dist/mcp-manager/SHA256SUMS.txt"
+
+      - name: Upload portable Windows MCP Manager
+        uses: actions/upload-artifact@v4
+        with:
+          name: pokuai-mcp-manager-windows-x64
+          path: |
+            dist/mcp-manager/*.exe
+            dist/mcp-manager/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish MCP Manager GitHub Release
+        if: startsWith(github.ref, 'refs/tags/mcp-manager-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: PokuAI MCP Manager ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/mcp-manager/*.exe
+            dist/mcp-manager/SHA256SUMS.txt
