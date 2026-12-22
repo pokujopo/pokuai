@@ -20,7 +20,7 @@ class Links(HTMLParser):
 
 
 def test_public_documentation_pages_exist_and_describe_mcp():
-    required = ["features/index.html", "docs/index.html", "mcp/index.html"]
+    required = ["features/index.html", "docs/index.html", "docs/legacy-upgrade/index.html", "mcp/index.html"]
     for rel in required:
         assert (SITE / rel).is_file(), rel
     mcp = (SITE / "mcp/index.html").read_text(encoding="utf-8")
@@ -29,7 +29,7 @@ def test_public_documentation_pages_exist_and_describe_mcp():
 
 
 def test_new_website_pages_have_no_broken_local_links():
-    pages = [SITE / "features/index.html", SITE / "docs/index.html", SITE / "mcp/index.html"]
+    pages = [SITE / "features/index.html", SITE / "docs/index.html", SITE / "docs/legacy-upgrade/index.html", SITE / "mcp/index.html"]
     for page in pages:
         parser = Links()
         parser.feed(page.read_text(encoding="utf-8"))
@@ -45,5 +45,5 @@ def test_new_website_pages_have_no_broken_local_links():
 
 def test_sitemap_lists_all_public_pages():
     sitemap = (SITE / "sitemap.xml").read_text(encoding="utf-8")
-    for url in ("https://pokuai.online/", "https://pokuai.online/features/", "https://pokuai.online/docs/", "https://pokuai.online/mcp/", "https://pokuai.online/releases/"):
+    for url in ("https://pokuai.online/", "https://pokuai.online/features/", "https://pokuai.online/docs/", "https://pokuai.online/docs/legacy-upgrade/", "https://pokuai.online/mcp/", "https://pokuai.online/releases/"):
         assert url in sitemap

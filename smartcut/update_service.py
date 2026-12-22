@@ -15,10 +15,11 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-DEFAULT_MANIFEST_URL = "https://pokujopo.github.io/pokuai/releases/latest.json"
-USER_AGENT = "PokuAI-Updater/0.2.5"
+DEFAULT_MANIFEST_URL = "https://pokuai.online/releases/latest.json"  # POKUAI_LEGACY_UPDATE_COMPAT_V1
+USER_AGENT = "PokuAI-Updater/0.2.6"
 MAX_MANIFEST_BYTES = 128 * 1024
 MAX_WHEEL_BYTES = 50 * 1024 * 1024
+DEFAULT_RELEASE_WHEEL_BASE_URL = "https://pokuai.online/releases/wheels/"
 
 
 def _user_config_dir() -> Path:
@@ -112,7 +113,14 @@ def _validate_manifest(payload: Any, manifest_url: str) -> dict[str, Any]:
     # Accept either a same-origin HTTPS wheel or an asset from this exact
     # repository's GitHub Releases. GitHub Pages hosts the manifest, while
     # GitHub Releases hosts the immutable wheel artifact.
-    same_host = wheel.hostname == manifest.hostname
+    same_host = (
+        wheel.hostname == manifest.hostname
+        and wheel.port == manifest.port
+        and wheel.username is None
+        and wheel.password is None
+        and not wheel.query
+        and not wheel.fragment
+    )
     wheel_parts = wheel.path.split("/")
     official_github_release = (
         wheel.hostname == "github.com"
@@ -127,7 +135,7 @@ def _validate_manifest(payload: Any, manifest_url: str) -> dict[str, Any]:
     )
     if not (same_host or official_github_release):
         raise ValueError(
-            "Release wheel must be hosted on the manifest domain or the official "
+            "Release wheel must be hosted on the manifest origin or the official "
             "pokujopo/pokuai GitHub Release URL."
         )
     if not wheel.path.lower().endswith(".whl"):

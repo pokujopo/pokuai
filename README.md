@@ -49,6 +49,11 @@ See the [Desktop Workbench Guide](docs/DESKTOP_WORKBENCH.md) for installation an
 - CLI diagnostics and release-update checks.
 - MCP server with six tools over STDIO and Streamable HTTP for compatible AI clients.
 
+<!-- POKUAI_LEGACY_UPDATE_COMPAT_V1 -->
+## Existing CLI users: updater compatibility
+
+CLI **0.2.3** already points to `pokuai.online`; after the official **0.2.6** Pages deployment publishes the wheel on that same origin, run `pokuai update-check` and `pokuai update` to move forward without reinstalling. CLI **0.2.5** uses the previous `pokujopo.github.io` manifest origin, so it needs a one-time installer transition to **0.2.6**. The installer reuses the existing virtual environment and preserves your user `.env`, job history and rendered media. Do not uninstall PokuAI or delete user-data folders. See the [Legacy CLI upgrade guide](docs/LEGACY_UPGRADE.md) for the exact steps and a fallback installer path.
+
 ## Quick start — Desktop Workbench
 
 Download the matching installer from the [PokuAI GitHub Releases page](https://github.com/pokujopo/pokuai/releases) when the Workbench release is published:
@@ -127,7 +132,7 @@ The CLI's first use downloads its selected Faster-Whisper model and reuses the l
 
 ## MCP integration
 
-PokuAI 0.2.5 exposes six MCP tools for capability discovery, clip creation, job status, clip listing, preview and cancellation. Both STDIO and Streamable HTTP transports are supported. Video processing stays on the machine running the PokuAI server by default.
+PokuAI CLI exposes six MCP tools for capability discovery, clip creation, job status, clip listing, preview and cancellation. Both STDIO and Streamable HTTP transports are supported. Video processing stays on the machine running the PokuAI server by default.
 
 - [MCP setup, client configuration and troubleshooting](docs/MCP_CLI.md)
 - [MCP video preview and security](docs/MCP_VIDEO_PREVIEW.md)
@@ -169,7 +174,7 @@ See [Configuration](docs/CONFIGURATION.md). Never commit `.env` files, API keys,
 
 ## CLI updates and Workbench releases
 
-The CLI supports `pokuai update-check` and `pokuai update`. Its default manifest is `https://pokujopo.github.io/pokuai/releases/latest.json`; the manifest and website are delivered through GitHub Pages, while the matching CLI wheel is attached to a GitHub Release.
+The CLI supports `pokuai update-check` and `pokuai update`. Its default manifest is `https://pokuai.online/releases/latest.json`; the manifest and website are delivered through GitHub Pages, while the verified CLI wheel is mirrored to the same `pokuai.online` origin for legacy updater compatibility and retained as a GitHub Release asset.
 
 The Workbench has a separate installer workflow: `.github/workflows/workbench-release.yml`. It builds Windows and Linux installers. A tag matching `workbench-v*` (for example, `workbench-v0.1.4`) triggers the build and GitHub Release publishing job. A manual workflow dispatch builds and uploads Actions artifacts but does not by itself publish a GitHub Release. See [Release process](docs/RELEASE_PROCESS.md).
 

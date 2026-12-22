@@ -157,7 +157,11 @@ if [[ ! -f "$CONFIG/.env" && -f "$ROOT/.env.example" ]]; then
   chmod 600 "$CONFIG/.env"
 fi
 
-"$PYTHON_BIN" -m venv "$VENV"
+if [[ -x "$VENV/bin/python" ]]; then
+  echo "[INFO] Reusing existing PokuAI virtual environment: $VENV"
+else
+  "$PYTHON_BIN" -m venv "$VENV"
+fi
 "$VENV/bin/python" -m pip install --upgrade pip
 "$VENV/bin/python" -m pip install --cache-dir "$PIP_CACHE_DIR" "$ROOT"
 

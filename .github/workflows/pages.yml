@@ -84,6 +84,7 @@ jobs:
           import json
           import os
           import re
+          import shutil
           from email.parser import BytesParser
           from pathlib import Path
           from urllib.parse import quote
@@ -135,10 +136,25 @@ jobs:
               datetime.timezone.utc
           ).isoformat().replace("+00:00", "Z")
           notes = release_info.get("body") or release_info.get("name") or f"PokuAI {version}"
-          wheel_url = (
-              "https://github.com/pokujopo/pokuai/releases/download/"
-              + tag + "/" + quote(wheel.name)
-          )
+          # v0.2.5 clients still use the previous GitHub Pages project origin.
+          # Keep their manifest compatible until the v0.2.6 transition release.
+          if tuple(int(part) for part in version.split(".")) >= (0, 2, 6):
+              # v0.2.3 clients only allow same-host wheels. Mirror the verified
+              # release wheel onto the canonical pokuai.online origin for them.
+              wheel_dir = Path("site/releases/wheels")
+              wheel_dir.mkdir(parents=True, exist_ok=True)
+              published_wheel = wheel_dir / wheel.name
+              shutil.copy2(wheel, published_wheel)
+              published_hash = hashlib.sha256(published_wheel.read_bytes()).hexdigest()
+              if published_hash != actual:
+                  raise SystemExit("Mirrored Pages wheel SHA-256 does not match the verified release asset")
+              wheel_url = "https://pokuai.online/releases/wheels/" + quote(wheel.name, safe="")
+          else:
+              # Preserve the original v0.2.5 GitHub Release feed until v0.2.6 ships.
+              wheel_url = (
+                  "https://github.com/pokujopo/pokuai/releases/download/"
+                  + tag + "/" + quote(wheel.name)
+              )
           manifest = {
               "version": version,
               "published_at": published_at,

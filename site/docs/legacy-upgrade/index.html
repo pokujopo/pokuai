@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d0a">
+  <meta name="description" content="Safely upgrade older PokuAI CLI installations to the compatible updater without losing settings or local media.">
+  <link rel="canonical" href="https://pokuai.online/docs/legacy-upgrade/">
+  <link rel="stylesheet" href="../../assets/css/pokuai.css">
+  <link rel="icon" href="../../favicon.svg">
+  <title>PokuAI CLI Legacy Upgrade — Preserve Settings</title>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell nav">
+      <a class="brand" href="../../" aria-label="PokuAI home"><img src="../../assets/brand/pokuai-mark.svg" alt=""><span class="brand-word">POKUAI</span></a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="../../">Home</a><a href="../../features/">Features</a><a href="../">Documentation</a><a href="../../mcp/">MCP guide</a><a href="../../releases/">Releases</a>
+      </nav>
+      <a class="nav-github" href="https://github.com/pokujopo/pokuai" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </div>
+  </header>
+  <main class="shell docs-main">
+    <section class="docs-hero">
+      <div class="kicker">CLI MAINTENANCE · ONE-TIME TRANSITION</div>
+      <h1>Upgrade once.<br><span>Keep your setup.</span></h1>
+      <p>CLI 0.2.3 can use the new same-origin feed after the 0.2.6 Pages deployment. CLI 0.2.5 needs a one-time installer transition because it uses the previous GitHub Pages project manifest origin.</p>
+      <div class="docs-actions"><a class="button button-primary" href="https://github.com/pokujopo/pokuai/releases/tag/v0.2.6">Check v0.2.6 release →</a><a class="button button-quiet" href="../">Documentation hub →</a></div>
+    </section>
+    <section class="docs-section docs-callout">
+      <div class="section-index">IMPORTANT</div>
+      <h2>Use the installer only when needed.</h2>
+      <p>For CLI 0.2.3 with the default manifest, first wait for the official <code>v0.2.6</code> Release and Pages deployment, then run <code>pokuai update-check</code> and <code>pokuai update</code>. The installer steps below are required for CLI 0.2.5 and are a fallback for customized or still-failing 0.2.3 installations. Run them only after the official release is public.</p>
+    </section>
+    <section class="docs-section">
+      <div class="section-index">WINDOWS · POWERSHELL</div>
+      <h2>Reuse the existing Windows installation.</h2>
+      <p>Open PowerShell and paste this block. It uses a temporary source folder, then the official installer reuses the installed PokuAI virtual environment and keeps the existing user configuration.</p>
+      <pre><code>$ErrorActionPreference = "Stop"
+$upgradeDir = Join-Path $env:TEMP ("pokuai-upgrade-" + [guid]::NewGuid().ToString("N"))
+git clone --depth 1 --branch v0.2.6 https://github.com/pokujopo/pokuai.git $upgradeDir
+if ($LASTEXITCODE -ne 0) { throw "Could not download the official PokuAI 0.2.6 installer source." }
+Push-Location $upgradeDir
+try {
+    Set-ExecutionPolicy -Scope Process Bypass -Force
+    .\install.ps1
+}
+finally {
+    Pop-Location
+    if (Test-Path -LiteralPath $upgradeDir) { Remove-Item -LiteralPath $upgradeDir -Recurse -Force }
+}
+pokuai --version
+pokuai update-check</code></pre>
+      <p>Preserved locations: <code>%APPDATA%\PokuAI\.env</code> and <code>%LOCALAPPDATA%\PokuAI\venv</code>.</p>
+    </section>
+    <section class="docs-section">
+      <div class="section-index">LINUX · UBUNTU / DEBIAN / WSL</div>
+      <h2>Reuse the existing Linux installation.</h2>
+      <p>Run from Bash. The temporary clone is removed at exit; the installer reuses the existing virtual environment.</p>
+      <pre><code>(
+  set -euo pipefail
+  upgrade_dir="$(mktemp -d)"
+  trap 'rm -rf "$upgrade_dir"' EXIT
+  git clone --depth 1 --branch v0.2.6 https://github.com/pokujopo/pokuai.git "$upgrade_dir/pokuai"
+  cd "$upgrade_dir/pokuai"
+  chmod +x install.sh
+  ./install.sh
+  pokuai --version
+  pokuai update-check
+)</code></pre>
+      <p>Preserved locations: <code>${POKUAI_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/pokuai}/.env</code> and <code>${POKUAI_HOME:-$HOME/.local/share/pokuai}/venv</code>.</p>
+    </section>
+    <section class="docs-section">
+      <div class="section-index">WHAT STAYS SAFE</div>
+      <h2>Your settings and media stay in place.</h2>
+      <div class="docs-grid two">
+        <div class="docs-card"><h3>User configuration</h3><p>The installer creates <code>.env</code> only when it is missing. Existing keys and settings are not overwritten.</p></div>
+        <div class="docs-card"><h3>Installed environment</h3><p>The installer reuses the existing PokuAI virtual environment and updates packages in place.</p></div>
+        <div class="docs-card"><h3>Jobs and media</h3><p>The upgrade does not remove job history, source videos, rendered clips or output folders.</p></div>
+        <div class="docs-card"><h3>Workbench</h3><p>This is CLI-only. Desktop Workbench has a separate installer and version.</p></div>
+      </div>
+      <p>Do not uninstall PokuAI or manually delete its user-data folders as part of this transition.</p>
+    </section>
+    <section class="docs-section docs-callout">
+      <div class="section-index">AFTER THE UPGRADE</div>
+      <h2>Return to normal updates.</h2>
+      <p>Confirm <code>pokuai --version</code> reports <code>0.2.6</code> and <code>pokuai update-check</code> succeeds. After that, use:</p>
+      <pre><code>pokuai update</code></pre>
+      <a class="button button-primary" href="https://github.com/pokujopo/pokuai/releases">Open all PokuAI releases ↗</a>
+    </section>
+  </main>
+  <footer class="footer"><div class="shell footer-bottom"><span>© 2026 PokuAI · Made by John Elius Ndunguru</span><span><a href="https://github.com/pokujopo/pokuai/blob/main/LICENSE">MIT License</a> · <a href="https://github.com/pokujopo/pokuai">Open source</a></span></div></footer>
+</body>
+</html>

@@ -1,7 +1,7 @@
 <!-- POKUAI_V025_RELEASE_DOCS -->
-# PokuAI CLI Update Checker — v0.2.5
+# PokuAI CLI Update Checker — v0.2.6
 
-PokuAI's CLI update service checks the official GitHub Pages manifest and downloads the matching wheel from the official PokuAI GitHub Release. It is separate from the PokuAI Desktop Workbench installer updater.
+PokuAI's CLI updater checks the canonical `https://pokuai.online/releases/latest.json` manifest and downloads the matching SHA-256-verified wheel from the same HTTPS origin. The wheel is also retained as a GitHub Release asset. Keeping the manifest and wheel on one origin preserves compatibility with the older CLI 0.2.3 same-host validator. This is separate from the PokuAI Desktop Workbench installer updater.
 
 ## Check for an update
 
@@ -31,13 +31,19 @@ pokuai update
 
 The updater:
 
-1. Fetches the HTTPS manifest from `https://pokujopo.github.io/pokuai/releases/latest.json` (or the explicitly configured manifest URL).
+1. Fetches the HTTPS manifest from `https://pokuai.online/releases/latest.json` (or the explicitly configured manifest URL).
 2. Validates the stable version format, official release URL and wheel filename/version.
 3. Downloads the wheel over HTTPS.
 4. Computes SHA-256 and compares it with the manifest before installation.
 5. Installs the verified wheel using the Python environment running PokuAI.
 
 The checksum protects against a mismatch between the published manifest and downloaded wheel. It is not a detached digital signature.
+
+## Legacy installations and one-time transition
+
+CLI 0.2.3 has a same-host validator and already uses `pokuai.online`; after the 0.2.6 Pages deployment serves the verified wheel from `https://pokuai.online/releases/wheels/`, v0.2.3 can use `pokuai update-check` followed by `pokuai update` without reinstalling. CLI 0.2.5 defaults to the `pokujopo.github.io` manifest origin and therefore needs the one-time installer transition to 0.2.6. The installer reuses the existing virtual environment and does not overwrite an existing user `.env`.
+
+See [the legacy updater compatibility guide](LEGACY_UPGRADE.md) for Windows and Linux steps, including a fallback installer path. After 0.2.6, use `pokuai update` for future stable CLI releases.
 
 ## Configuration
 

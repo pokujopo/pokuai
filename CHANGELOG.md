@@ -1,5 +1,13 @@
 # Changelog
 
+<!-- POKUAI_LEGACY_UPDATE_COMPAT_V1 -->
+## PokuAI CLI 0.2.6
+### Improved
+- Moved the default update manifest to the canonical `pokuai.online` HTTPS origin.
+- Publish the SHA-256-verified wheel on the same origin as the manifest, retaining compatibility with legacy same-host updater clients.
+- Tightened same-origin URL validation while retaining the exact official PokuAI GitHub Release allowlist for explicitly configured feeds.
+- Added a one-time legacy upgrade guide and explicit reuse of existing Linux CLI virtual environments.
+
 ## PokuAI CLI 0.2.5
 
 ### Added

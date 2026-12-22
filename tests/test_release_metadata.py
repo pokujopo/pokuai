@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_cli_package_versions_are_aligned():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     version = project["project"]["version"]
-    assert version == "0.2.5"
+    assert version == "0.2.6"
     assert smartcut.__version__ == version
     assert USER_AGENT == f"PokuAI-Updater/{version}"
 
@@ -26,15 +26,15 @@ def test_source_checkout_cli_version_uses_package_version():
 
 
 def test_updater_accepts_v025_official_wheel_with_matching_filename():
-    url = "https://github.com/pokujopo/pokuai/releases/download/v0.2.5/pokuai_engine-0.2.5-py3-none-any.whl"
-    payload = {"version": "0.2.5", "wheel_url": url, "sha256": "a" * 64}
+    url = "https://github.com/pokujopo/pokuai/releases/download/v0.2.6/pokuai_engine-0.2.6-py3-none-any.whl"
+    payload = {"version": "0.2.6", "wheel_url": url, "sha256": "a" * 64}
     result = _validate_manifest(payload, "https://pokuai.online/releases/latest.json")
-    assert result["version"] == "0.2.5"
+    assert result["version"] == "0.2.6"
 
 
 def test_updater_rejects_wheel_filename_version_mismatch():
-    url = "https://github.com/pokujopo/pokuai/releases/download/v0.2.5/pokuai_engine-0.2.4-py3-none-any.whl"
-    payload = {"version": "0.2.5", "wheel_url": url, "sha256": "a" * 64}
+    url = "https://github.com/pokujopo/pokuai/releases/download/v0.2.6/pokuai_engine-0.2.4-py3-none-any.whl"
+    payload = {"version": "0.2.6", "wheel_url": url, "sha256": "a" * 64}
     try:
         _validate_manifest(payload, "https://pokuai.online/releases/latest.json")
     except ValueError as exc:

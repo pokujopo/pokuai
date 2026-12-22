@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pokuai-engine"
-version = "0.2.5"  # POKUAI_V025_RELEASE_DOCS
+version = "0.2.6"  # POKUAI_LEGACY_UPDATE_COMPAT_V1
 description = "PokuAI local-first AI video clipping, face-aware reframing, captions and MCP engine"
 readme = "INSTALL.md"
 requires-python = ">=3.11,<3.15"

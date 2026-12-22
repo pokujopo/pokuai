@@ -1,7 +1,7 @@
 {
-  "version": "0.2.5",
+  "version": "0.2.6",
   "published_at": "2026-01-01T00:00:00Z",
   "release_notes": "Example only: replace with actual release notes.",
-  "wheel_url": "https://github.com/pokujopo/pokuai/releases/download/v0.2.5/pokuai_engine-0.2.5-py3-none-any.whl",
+  "wheel_url": "https://pokuai.online/releases/wheels/pokuai_engine-0.2.6-py3-none-any.whl",
   "sha256": "REPLACE_WITH_THE_64_CHARACTER_SHA256_OF_THE_WHEEL"
 }

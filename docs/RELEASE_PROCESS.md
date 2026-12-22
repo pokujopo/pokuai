@@ -147,3 +147,9 @@ The CLI release is independent of the Desktop Workbench version. For this releas
 9. Confirm the Pages workflow publishes `releases/latest.json` with the same version, official wheel URL and SHA-256. Test `pokuai update-check` against the live manifest after Pages deployment.
 
 The updater uses HTTPS and validates the official release URL, the wheel filename/version and SHA-256 before installing. This is checksum verification, not a detached cryptographic signature. The CLI updater does not update the separate Workbench application.
+
+
+## CLI updater origin compatibility
+
+<!-- POKUAI_LEGACY_UPDATE_COMPAT_V1 -->
+Starting with CLI 0.2.6, `.github/workflows/pages.yml` downloads and verifies the wheel from the tagged GitHub Release, copies that exact wheel to `site/releases/wheels/`, verifies the copied SHA-256 again, and writes `latest.json` with a `https://pokuai.online/releases/wheels/...whl` URL. Keep the manifest and wheel on the same `pokuai.online` HTTPS origin: CLI 0.2.3 validates only same-host wheel URLs. Do not replace this with an arbitrary third-party host or remove the SHA-256/version checks. The GitHub Release copy remains available as the canonical release asset.
