@@ -104,3 +104,27 @@ def test_manager_self_test_does_not_require_tkinter():
 
     assert result.returncode == 0, result.stderr
     assert result.stdout == ""  # Windowed-safe self-test is intentionally silent.
+
+
+def test_packaged_launcher_runs_without_tkinter():
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [sys.executable, "-m", "mcp_manager.launcher", "--self-test"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == ""
+    assert result.stderr == ""
+
+
+def test_windows_build_uses_package_launcher():
+    workflow = Path(".github/workflows/mcp-manager-release.yml").read_text(encoding="utf-8")
+    assert "mcp_manager/launcher.py" in workflow
+    assert "--paths ." in workflow

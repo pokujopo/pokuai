@@ -32,10 +32,11 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           pyinstaller --noconfirm --clean --onefile --windowed `
+            --paths . `
             --name PokuAI-MCP-Manager `
             --icon desktop/assets/pokuai.ico `
             --distpath dist/mcp-manager `
-            mcp_manager/app.py
+            mcp_manager/launcher.py
           if ($LASTEXITCODE -ne 0) { throw "PyInstaller build failed." }
           $tagVersion = ""
           if ($env:GITHUB_REF_NAME -match '^mcp-manager-v(.+)$') { $tagVersion = $Matches[1] }
