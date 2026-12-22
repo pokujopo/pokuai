@@ -60,7 +60,10 @@ def _manifest_clip(job_id: str, clip_id: str) -> tuple[Path, dict, dict]:
     if not isinstance(raw_video, str) or not raw_video:
         raise ValueError("The selected PokuAI clip has no local video path.")
     parsed = urlsplit(raw_video)
-    if parsed.scheme or parsed.netloc:
+    # Windows drive paths such as C:\\Videos\\clip.mp4 are parsed
+    # by urlsplit() as a URI with scheme "c", not as a URL.
+    windows_drive_path = bool(re.match(r"^[A-Za-z]:[\\/]", raw_video))
+    if not windows_drive_path and (parsed.scheme or parsed.netloc):
         raise ValueError("The selected clip is not stored as a local file.")
     video_path = Path(raw_video).expanduser().resolve(strict=True)
     output_root = (settings.output_directory.expanduser().resolve() / job_id).resolve()
