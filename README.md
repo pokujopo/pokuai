@@ -2,11 +2,11 @@
 
 # PokuAI · AI Video Engine
 
-**Local-first AI video clipping, face-aware reframing, and captioning for Windows and Linux.**
+**Local-first AI video clipping, face-aware reframing, captions, and MCP server integration for Windows and Linux.**
 
 Developed by **John Elius Ndunguru** · From **ProgrammingTz**
 
-[Website](https://pokuai.online/) · [Installation](docs/INSTALLATION.md) · [Desktop Workbench Guide](docs/DESKTOP_WORKBENCH.md) · [CLI User Guide](docs/USER_GUIDE.md)
+[Website](https://pokuai.online/) · [Installation](docs/INSTALLATION.md) · [Desktop Workbench Guide](docs/DESKTOP_WORKBENCH.md) · [CLI User Guide](docs/USER_GUIDE.md) · [MCP Integration](docs/MCP_CLI.md)
 
 [![CI](https://github.com/pokujopo/pokuai/actions/workflows/ci.yml/badge.svg)](https://github.com/pokujopo/pokuai/actions/workflows/ci.yml)
 
@@ -47,6 +47,7 @@ See the [Desktop Workbench Guide](docs/DESKTOP_WORKBENCH.md) for installation an
 - Output aspect ratios: `9:16`, `1:1`, `4:5`, and `16:9`.
 - Optional Gemini-generated clip metadata, Backblaze B2 storage, and SVG design rendering.
 - CLI diagnostics and release-update checks.
+- MCP server with six tools over STDIO and Streamable HTTP for compatible AI clients.
 
 ## Quick start — Desktop Workbench
 

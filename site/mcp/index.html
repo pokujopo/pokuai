@@ -54,12 +54,10 @@
     <section class="docs-section">
       <div class="section-index">02 / CHOOSE A TRANSPORT</div>
       <h2>STDIO or Streamable HTTP?</h2>
-      <div class="docs-grid two">
+      <p class="docs-muted">Shell compatibility: copy each command as one line. These examples work in Windows PowerShell, Windows Command Prompt, macOS Terminal and Linux shells. The backslash line-continuation character is Bash-specific.</p>
+<div class="docs-grid two">
         <article class="docs-card"><h3>STDIO · one client starts the process</h3><p>The MCP client launches PokuAI as a local process and exchanges protocol messages over standard input/output. It needs no listening MCP network port and is a good default for a single local client.</p><pre><code>pokuai mcp serve --transport stdio</code></pre><p>Generate a client configuration for the current installation:</p><pre><code>pokuai mcp config</code></pre></article>
-        <article class="docs-card"><h3>Streamable HTTP · one local server, clients connect</h3><p>Start PokuAI independently. Compatible local clients connect to the same HTTP MCP endpoint while the process remains running.</p><pre><code>pokuai mcp serve \
-  --transport streamable-http \
-  --host 127.0.0.1 \
-  --port 8765</code></pre><p>Endpoint:</p><pre><code>http://127.0.0.1:8765/mcp</code></pre><p>Keep the terminal or service running while clients use it.</p></article>
+        <article class="docs-card"><h3>Streamable HTTP · one local server, clients connect</h3><p>Start PokuAI independently. Compatible local clients connect to the same HTTP MCP endpoint while the process remains running.</p><pre><code>pokuai mcp serve --transport streamable-http --host 127.0.0.1 --port 8765</code></pre><p>Endpoint:</p><pre><code>http://127.0.0.1:8765/mcp</code></pre><p>Keep the terminal or service running while clients use it.</p></article>
       </div>
       <div class="docs-callout"><strong>Security:</strong> the standard HTTP mode is loopback-only. Do not bind it to a public interface or expose it directly to the internet. Remote use needs an authenticated HTTPS tunnel, exact host/origin allowlists and a strong bearer token.</div>
     </section>
@@ -98,10 +96,7 @@
       <h2>Bridge Claude's local process to Streamable HTTP.</h2>
       <p>Claude Desktop's local configuration can use <code>mcp-remote</code> as a bridge. The bridge speaks STDIO to Claude and Streamable HTTP to PokuAI. This does not mean the PokuAI server itself is using STDIO.</p>
       <p>Requirements: Node.js/npm on the environment that runs the bridge. Start PokuAI's HTTP server first, then use this bridge command:</p>
-      <pre><code>npx -y mcp-remote@0.19.0 \
-  http://127.0.0.1:8765/mcp \
-  --allow-http \
-  --transport http-only</code></pre>
+      <pre><code>npx -y mcp-remote@0.19.0 http://127.0.0.1:8765/mcp --allow-http --transport http-only</code></pre>
       <p>Claude config entry (adjust the command and paths for your OS):</p>
       <pre><code>{
   "mcpServers": {
@@ -203,3 +198,5 @@ Wait for completion, list both clips and preview them.</code></pre></article>
   </footer>
 </body>
 </html>
+
+<!-- POKUAI_CROSS_SHELL_COMMANDS_V1 -->

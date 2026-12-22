@@ -2,6 +2,18 @@
 
 PokuAI is a local-first AI video clipping and captioning command-line application. This guide covers the standalone CLI, not a hosted web-processing application.
 
+## Terminal and command compatibility
+
+PokuAI commands work from Windows PowerShell, Windows Command Prompt, macOS Terminal and Linux shells. For the most reliable copy/paste experience, run each command on one line.
+
+When a command is intentionally split across lines, the continuation character depends on the shell:
+
+- Bash (Linux/macOS/WSL): `\` at the end of the line.
+- Windows PowerShell: backtick (`` ` ``) at the end of the line, with no trailing spaces.
+- Windows Command Prompt (cmd.exe): `^` at the end of the line.
+
+Never copy a Bash multi-line command containing `\` directly into PowerShell or Command Prompt.
+
 ## 1. Verify your installation
 
 ```bash
@@ -275,3 +287,5 @@ Only process video/audio you own or are authorized to use. Respect the rights an
 The graphical Windows/Linux application is documented separately so its controls are not confused with CLI flags. See the [PokuAI Workbench Desktop 0.1.4 user guide](DESKTOP_WORKBENCH.md) for installers, supported inputs, clip settings, framing choices, captions, watermark, Gemini key configuration, and troubleshooting.
 
 Important distinction: the Desktop Workbench accepts a supported YouTube URL as well as local video input. The CLI examples in this document use local filesystem paths; do not assume the CLI accepts the same URL inputs as the desktop application.
+
+<!-- POKUAI_CROSS_SHELL_COMMANDS_V1 -->

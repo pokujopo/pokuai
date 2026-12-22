@@ -16,6 +16,8 @@ Run `pokuai doctor` before configuring an assistant.
 
 ## Transports
 
+> **Windows, macOS and Linux:** Copy each command below as a single line. Do not add Bash's `\` line-continuation character in PowerShell or Command Prompt. If you prefer multiple lines, PowerShell uses a backtick (`` ` ``) and Command Prompt uses `^`; the continuation character must be the final character on the line.
+
 ### STDIO — direct local process
 
 ```bash
@@ -106,3 +108,5 @@ Jobs and manifests are stored in the configured workspace; MP4 files use the con
 | YouTube download fails | Check internet access, yt-dlp/Deno versions and current source restrictions. |
 
 For setup screenshots, client examples and ready-to-copy natural-language prompts, see [the PokuAI MCP guide](https://pokuai.online/mcp/).
+
+<!-- POKUAI_CROSS_SHELL_COMMANDS_V1 -->
