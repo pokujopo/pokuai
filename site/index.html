@@ -274,6 +274,12 @@ html { scroll-behavior: auto; }
 .terminal-card > p { margin: 10px 0 13px; color: var(--muted-foreground); font-size: 10px; }
 .terminal-card pre { margin: 0; padding: 14px; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: #070b08; color: #d8e2d8; font: 10px/1.75 var(--mono, monospace); white-space: pre; }
 .terminal-card code { font: inherit; }
+
+/* POKUAI_MCP_TERMINAL_CARD_STYLE_V1 */
+.terminal-mcp-card { grid-column: 1 / -1; }
+.terminal-mcp-card > p:last-child { margin-bottom: 0; }
+.terminal-mcp-card > p a { color: var(--primary); font-weight: 700; }
+.terminal-mcp-card > p a:hover { text-decoration: underline; }
 .terminal-footer { justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 17px; color: var(--muted-foreground); font-size: 10px; }
 .terminal-footer a { color: var(--primary); font-weight: 700; }
 .terminal-footer a:hover { text-decoration: underline; }
@@ -417,6 +423,13 @@ Set-Location .\pokuai
 Set-ExecutionPolicy -Scope Process Bypass -Force
 .\install.ps1
 pokuai doctor</code></pre>
+    </article>
+    <!-- POKUAI_MCP_TERMINAL_COMMAND_V1 -->
+    <article class="terminal-card terminal-mcp-card">
+      <div class="terminal-card-title"><span class="terminal-os-dot windows-dot"></span><h3>MCP server · PowerShell, CMD, Linux &amp; macOS</h3></div>
+      <p>After installing the PokuAI CLI, run this single-line command in PowerShell, Command Prompt, or a Linux/macOS terminal. Keep the terminal open while your MCP client is connected.</p>
+      <pre><code>pokuai mcp serve --transport streamable-http --host 127.0.0.1 --port 8765</code></pre>
+      <p>Connect your MCP client to <code>http://127.0.0.1:8765/mcp</code>. See the <a href="mcp/">MCP integration guide</a> for ChatGPT and Claude setup.</p>
     </article>
   </div>
   <div class="terminal-footer"><span>Need help with setup?</span><a href="https://github.com/pokujopo/pokuai/tree/main/docs" target="_blank" rel="noreferrer">Read CLI installation and configuration docs ↗</a></div>
