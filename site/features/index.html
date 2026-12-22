@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d0a">
+  <meta name="description" content="Explore PokuAI SmartCut, FaceTrace, caption templates, video inputs, output formats and MCP tools.">
+  <link rel="canonical" href="https://pokuai.online/features/">
+  <link rel="stylesheet" href="../assets/css/pokuai.css">
+  <link rel="icon" href="../favicon.svg">
+  <title>PokuAI Features — SmartCut, FaceTrace and Captions</title>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell nav">
+      <a class="brand" href="../" aria-label="PokuAI home">
+        <img src="../assets/brand/pokuai-mark.svg" alt="">
+        <span class="brand-word">POKUAI</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="../">Home</a>
+        <a href="../features/" aria-current="page">Features</a>
+        <a href="../docs/">Documentation</a>
+        <a href="../mcp/">MCP guide</a>
+        <a href="../releases/">Releases</a>
+      </nav>
+      <a class="nav-github" href="https://github.com/pokujopo/pokuai" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </div>
+  </header>
+  <main class="shell docs-main">
+    <section class="docs-hero">
+      <div class="kicker">POKUAI ENGINE · VERSION 0.2.5</div>
+      <h1>From long footage<br><span>to focused clips.</span></h1>
+      <p>PokuAI is a local-first AI video clipping engine. It helps creators find useful moments, reframe footage for different platforms, add captions and export MP4 clips on their own computer.</p>
+      <div class="docs-actions">
+        <a class="button button-primary" href="../releases/">Get PokuAI releases ↗</a>
+        <a class="button button-quiet" href="../mcp/">Use PokuAI with MCP →</a>
+      </div>
+    </section>
+
+    <section class="docs-section">
+      <div class="section-index">01 / INPUTS</div>
+      <h2>Start with a video you can access.</h2>
+      <div class="docs-grid two">
+        <article class="docs-card"><div class="docs-card-icon">▶</div><h3>YouTube URLs</h3><p>Provide a supported HTTPS YouTube URL. PokuAI downloads the source using yt-dlp. Internet access is required, and source availability or platform restrictions can affect downloads.</p></article>
+        <article class="docs-card"><div class="docs-card-icon">▣</div><h3>Local video files</h3><p>Process a video already stored on your computer. The path must be readable by the PokuAI process. Local files are the default source for offline workflows.</p></article>
+      </div>
+    </section>
+
+    <section class="docs-section">
+      <div class="section-index">02 / SMARTCUT</div>
+      <h2>Choose how each clip should look.</h2>
+      <div class="docs-grid two">
+        <article class="docs-card"><h3>AI-assisted clip selection</h3><p>PokuAI transcribes speech and selects candidate moments. Gemini-assisted selection and metadata are optional; a local transcript-based fallback is available when no Gemini API key is configured.</p></article>
+        <article class="docs-card"><h3>FaceTrace / Smart Fullscreen Crop</h3><p>The <code>smart_fullscreen_crop</code> framing style uses face-aware tracking to keep the active speaker or detected face in view when reframing a horizontal or wide source to portrait output. Results depend on source footage and face visibility.</p></article>
+        <article class="docs-card"><h3>Other framing styles</h3><p><code>auto</code>, <code>original_blur_background</code>, <code>clean_canvas</code>, <code>split_screen</code> and <code>podcast_cinematic</code> provide different layouts for different source types.</p></article>
+        <article class="docs-card"><h3>Captions and watermark</h3><p>Enable or disable captions, choose <code>classic</code>, <code>bold_highlight</code>, <code>clean</code> or <code>boxed</code>, and choose whether to add the PokuAI watermark.</p></article>
+      </div>
+    </section>
+
+    <section class="docs-section">
+      <div class="section-index">03 / OUTPUT CONTROLS</div>
+      <h2>Set the clip size and format.</h2>
+      <div class="docs-table-wrap"><table class="docs-table"><tbody>
+        <tr><th>Clip duration</th><td>15 to 600 seconds per clip</td></tr>
+        <tr><th>Maximum clips</th><td>1 to 50 clips per job</td></tr>
+        <tr><th>Aspect ratios</th><td><code>9:16</code>, <code>1:1</code>, <code>4:5</code>, <code>16:9</code></td></tr>
+        <tr><th>Output</th><td>MP4 video, clip metadata and a job manifest</td></tr>
+        <tr><th>Storage</th><td>Local storage by default; optional Backblaze B2 integration is available in the CLI where configured</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section class="docs-section">
+      <div class="section-index">04 / MCP INTEGRATION</div>
+      <h2>Control PokuAI from an AI assistant.</h2>
+      <p class="docs-lead">PokuAI exposes six MCP tools and an optional video preview app. Both STDIO and Streamable HTTP transports are supported.</p>
+      <div class="docs-grid three">
+        <article class="docs-card"><h3>Capabilities</h3><p>Inspect supported inputs, output controls and processing options.</p></article>
+        <article class="docs-card"><h3>Jobs</h3><p>Create clips, monitor progress, list completed clips and cancel jobs.</p></article>
+        <article class="docs-card"><h3>Video preview</h3><p>Open a completed local MP4 in an inline MCP App when the host supports it.</p></article>
+      </div>
+      <p><a class="text-link" href="../mcp/">Read the MCP setup guide and copy ready-to-use prompts →</a></p>
+    </section>
+
+    <section class="docs-section docs-callout">
+      <div class="section-index">PRIVACY AND OPTIONAL SERVICES</div>
+      <h2>Your computer does the local processing.</h2>
+      <p>Local source videos and rendered clips are processed and stored on your computer by default. YouTube input needs an internet connection to download the source. If you enable Gemini-assisted features, relevant transcript or metadata content may be sent to Google's Gemini service using your API key. Do not enable that option for confidential media unless permitted.</p>
+    </section>
+
+  </main>
+  <footer class="footer">
+    <div class="shell footer-bottom">
+      <span>© 2026 PokuAI · Made by John Elius Ndunguru</span>
+      <span><a href="https://github.com/pokujopo/pokuai/blob/main/LICENSE">MIT License</a> · <a href="https://github.com/pokujopo/pokuai">Open source</a></span>
+    </div>
+  </footer>
+</body>
+</html>

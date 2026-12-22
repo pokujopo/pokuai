@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d0a">
+  <meta name="description" content="Connect PokuAI with ChatGPT or Claude using STDIO or Streamable HTTP and use ready-to-copy prompts.">
+  <link rel="canonical" href="https://pokuai.online/mcp/">
+  <link rel="stylesheet" href="../assets/css/pokuai.css">
+  <link rel="icon" href="../favicon.svg">
+  <title>PokuAI MCP Guide — ChatGPT, Claude, STDIO and HTTP</title>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell nav">
+      <a class="brand" href="../" aria-label="PokuAI home">
+        <img src="../assets/brand/pokuai-mark.svg" alt="">
+        <span class="brand-word">POKUAI</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="../">Home</a>
+        <a href="../features/">Features</a>
+        <a href="../docs/">Documentation</a>
+        <a href="../mcp/" aria-current="page">MCP guide</a>
+        <a href="../releases/">Releases</a>
+      </nav>
+      <a class="nav-github" href="https://github.com/pokujopo/pokuai" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </div>
+  </header>
+  <main class="shell docs-main">
+    <section class="docs-hero">
+      <div class="kicker">MODEL CONTEXT PROTOCOL</div>
+      <h1>Your AI assistant.<br><span>Your PokuAI engine.</span></h1>
+      <p>Connect an MCP-compatible desktop assistant to your local PokuAI installation. Ask for clips in natural language, monitor jobs and preview finished videos.</p>
+      <div class="docs-actions">
+        <a class="button button-primary" href="#quick-start">Quick start →</a>
+        <a class="button button-quiet" href="#prompts">Copy a prompt →</a>
+      </div>
+    </section>
+
+    <section class="docs-section" id="quick-start">
+      <div class="section-index">01 / REQUIREMENTS</div>
+      <h2>Install and check PokuAI first.</h2>
+      <ul class="docs-list">
+        <li>Install the PokuAI CLI and its Python dependencies using the official installation guide.</li>
+        <li>Install FFmpeg and FFprobe and confirm them with <code>pokuai doctor</code>.</li>
+        <li>For YouTube downloads, keep yt-dlp and the supported JavaScript runtime (Deno) available to PokuAI. YouTube access depends on source availability and platform restrictions.</li>
+        <li>For local files, make sure the path is readable by the machine or WSL environment where PokuAI runs.</li>
+        <li>Gemini is optional. Without a Gemini API key, PokuAI uses its local transcript-based fallback where supported.</li>
+      </ul>
+      <p><a class="text-link" href="https://github.com/pokujopo/pokuai/blob/main/docs/INSTALLATION.md">Open installation instructions ↗</a></p>
+    </section>
+
+    <section class="docs-section">
+      <div class="section-index">02 / CHOOSE A TRANSPORT</div>
+      <h2>STDIO or Streamable HTTP?</h2>
+      <div class="docs-grid two">
+        <article class="docs-card"><h3>STDIO · one client starts the process</h3><p>The MCP client launches PokuAI as a local process and exchanges protocol messages over standard input/output. It needs no listening MCP network port and is a good default for a single local client.</p><pre><code>pokuai mcp serve --transport stdio</code></pre><p>Generate a client configuration for the current installation:</p><pre><code>pokuai mcp config</code></pre></article>
+        <article class="docs-card"><h3>Streamable HTTP · one local server, clients connect</h3><p>Start PokuAI independently. Compatible local clients connect to the same HTTP MCP endpoint while the process remains running.</p><pre><code>pokuai mcp serve \
+  --transport streamable-http \
+  --host 127.0.0.1 \
+  --port 8765</code></pre><p>Endpoint:</p><pre><code>http://127.0.0.1:8765/mcp</code></pre><p>Keep the terminal or service running while clients use it.</p></article>
+      </div>
+      <div class="docs-callout"><strong>Security:</strong> the standard HTTP mode is loopback-only. Do not bind it to a public interface or expose it directly to the internet. Remote use needs an authenticated HTTPS tunnel, exact host/origin allowlists and a strong bearer token.</div>
+    </section>
+
+    <section class="docs-section">
+      <div class="section-index">03 / CHATGPT DESKTOP</div>
+      <h2>Connect ChatGPT using Streamable HTTP.</h2>
+      <ol class="docs-steps">
+        <li>Start PokuAI with the Streamable HTTP command above on the same computer as ChatGPT Desktop.</li>
+        <li>Open ChatGPT Desktop settings and go to the area for managing plugins, skills and MCP servers.</li>
+        <li>Add a custom MCP server and select <strong>Streamable HTTP</strong>.</li>
+        <li>Use a name such as <code>pokuai</code> and URL <code>http://127.0.0.1:8765/mcp</code>.</li>
+        <li>Save, enable the server, and approve its requested local-device/loopback access if the app asks.</li>
+        <li>Start a new chat and ask the assistant to call <code>pokuai_get_capabilities</code>.</li>
+      </ol>
+      <p class="docs-muted">The exact settings labels can change between ChatGPT Desktop versions. This local URL is for a desktop client on the same computer; a cloud-hosted web client cannot directly reach your computer's 127.0.0.1 address.</p>
+    </section>
+
+    <section class="docs-section">
+      <div class="section-index">04 / CLAUDE DESKTOP WITH STDIO</div>
+      <h2>Use the direct local connection.</h2>
+      <p>For a normal CLI installation, the Claude Desktop MCP server entry can launch PokuAI directly:</p>
+      <pre><code>{
+  "mcpServers": {
+    "pokuai": {
+      "command": "pokuai",
+      "args": ["mcp", "serve", "--transport", "stdio"]
+    }
+  }
+}</code></pre>
+      <p>If the <code>pokuai</code> executable is not on Claude's PATH, use the full executable path. On Windows with WSL, use <code>wsl.exe</code> and the Ubuntu path to your Python environment, as shown by <code>pokuai mcp config</code> adapted to your installation.</p>
+    </section>
+
+    <section class="docs-section">
+      <div class="section-index">05 / CLAUDE DESKTOP WITH HTTP</div>
+      <h2>Bridge Claude's local process to Streamable HTTP.</h2>
+      <p>Claude Desktop's local configuration can use <code>mcp-remote</code> as a bridge. The bridge speaks STDIO to Claude and Streamable HTTP to PokuAI. This does not mean the PokuAI server itself is using STDIO.</p>
+      <p>Requirements: Node.js/npm on the environment that runs the bridge. Start PokuAI's HTTP server first, then use this bridge command:</p>
+      <pre><code>npx -y mcp-remote@0.19.0 \
+  http://127.0.0.1:8765/mcp \
+  --allow-http \
+  --transport http-only</code></pre>
+      <p>Claude config entry (adjust the command and paths for your OS):</p>
+      <pre><code>{
+  "mcpServers": {
+    "pokuai_http": {
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote@0.19.0",
+        "http://127.0.0.1:8765/mcp",
+        "--allow-http",
+        "--transport", "http-only"
+      ]
+    }
+  }
+}</code></pre>
+      <p class="docs-muted">The command above is for a same-computer local setup. In WSL, the bridge must run in an environment that can reach the PokuAI loopback endpoint. Keep your existing working STDIO entry until the HTTP entry has been tested.</p>
+    </section>
+
+    <section class="docs-section">
+      <div class="section-index">06 / AVAILABLE TOOLS</div>
+      <h2>Six tools cover the job lifecycle.</h2>
+      <div class="docs-table-wrap"><table class="docs-table"><tbody>
+        <tr><th><code>pokuai_get_capabilities</code></th><td>Read supported sources, durations, clip counts, aspect ratios and processing options.</td></tr>
+        <tr><th><code>pokuai_create_clips</code></th><td>Create a SmartCut job from a supported YouTube URL or local video path.</td></tr>
+        <tr><th><code>pokuai_get_job_status</code></th><td>Read the job state, progress, errors and output information.</td></tr>
+        <tr><th><code>pokuai_list_clips</code></th><td>List completed clips and their metadata and output paths.</td></tr>
+        <tr><th><code>pokuai_preview_clip</code></th><td>Open a verified completed clip in the host's inline video player when MCP Apps are supported.</td></tr>
+        <tr><th><code>pokuai_cancel_job</code></th><td>Request cancellation at a safe processing checkpoint.</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section class="docs-section" id="prompts">
+      <div class="section-index">07 / PROMPT LIBRARY</div>
+      <h2>Ready-to-use prompts.</h2>
+      <p class="docs-lead">Replace the sample URL or file path. Tell your assistant to use PokuAI, create one job, check its real status and preview the completed clip. Do not ask it to claim success before the MP4 exists.</p>
+      <article class="prompt-card"><div class="prompt-head"><h3>One portrait clip with FaceTrace and captions</h3><span>YOUTUBE</span></div><pre><code>Use PokuAI MCP to process:
+https://youtu.be/VIDEO_ID
+
+Create exactly 1 clip, 15–60 seconds if the source allows.
+Use FaceTrace / smart_fullscreen_crop.
+Set aspect ratio to 9:16 portrait.
+Enable captions with bold_highlight.
+Keep the original audio and enable the watermark.
+Wait for the job to complete, list the clip, then open its preview.
+Report the real job ID, duration, resolution and output path.
+Do not create a duplicate job.</code></pre></article>
+      <article class="prompt-card"><div class="prompt-head"><h3>Several clips from a local video</h3><span>LOCAL FILE</span></div><pre><code>Use PokuAI MCP with this local video:
+/home/USER/Videos/source.mp4
+
+Create up to 5 clips, about 30 seconds each.
+Use 9:16 portrait, smart_fullscreen_crop,
+and clean captions. Keep original audio.
+Monitor the job until it completes and list all clips.
+Do not invent output paths or report unverified results.</code></pre></article>
+      <article class="prompt-card"><div class="prompt-head"><h3>Use an existing job without processing again</h3><span>STATUS / PREVIEW</span></div><pre><code>Use PokuAI MCP only.
+Check job JOB_ID with pokuai_get_job_status.
+If completed, call pokuai_list_clips.
+Then preview the requested completed clip.
+Do not call pokuai_create_clips or regenerate anything.</code></pre></article>
+      <article class="prompt-card"><div class="prompt-head"><h3>Landscape clip for a wider platform</h3><span>16:9</span></div><pre><code>Use PokuAI MCP to process VIDEO_URL.
+Create exactly 2 clips, 30–60 seconds each.
+Use aspect ratio 16:9 and framing_style auto.
+Enable captions with the clean template.
+Keep original audio, disable watermark.
+Wait for completion, list both clips and preview them.</code></pre></article>
+      <p class="docs-muted">Supported framing styles: <code>auto</code>, <code>smart_fullscreen_crop</code>, <code>original_blur_background</code>, <code>clean_canvas</code>, <code>split_screen</code>, <code>podcast_cinematic</code>. Supported caption templates: <code>classic</code>, <code>bold_highlight</code>, <code>clean</code>, <code>boxed</code>.</p>
+    </section>
+
+    <section class="docs-section">
+      <div class="section-index">08 / JOB WORKFLOW</div>
+      <h2>Know when a job is actually finished.</h2>
+      <ol class="docs-steps">
+        <li>Call <code>pokuai_get_capabilities</code> if you need to check the available options.</li>
+        <li>Call <code>pokuai_create_clips</code> once and save the returned job ID.</li>
+        <li>Poll <code>pokuai_get_job_status</code> until the state is completed or failed.</li>
+        <li>On completion, call <code>pokuai_list_clips</code> and inspect the returned paths and metadata.</li>
+        <li>Call <code>pokuai_preview_clip</code> for a specific clip. Inline playback depends on MCP Apps and loopback-media permissions in the host.</li>
+      </ol>
+    </section>
+
+    <section class="docs-section docs-callout">
+      <div class="section-index">TROUBLESHOOTING</div>
+      <h2>Common connection and playback issues.</h2>
+      <ul class="docs-list">
+        <li><strong>Server unavailable:</strong> confirm the STDIO executable/path is correct, or confirm the HTTP server is running on the configured port.</li>
+        <li><strong>Job not found:</strong> the MCP server must use the same <code>SMARTCUT_WORKSPACE</code> as the job record. Keep workspace settings consistent across clients.</li>
+        <li><strong>yt-dlp not found:</strong> ensure yt-dlp is installed and available on PATH, or configure <code>YTDLP_BINARY</code>.</li>
+        <li><strong>Video player opens but does not play:</strong> check host MCP Apps support, approve loopback-network access where requested, confirm the preview ticket has not expired, and keep the HTTP server running.</li>
+        <li><strong>Preview expires:</strong> preview URLs are short-lived. Call <code>pokuai_preview_clip</code> again for a new preview; do not regenerate the clip.</li>
+      </ul>
+      <p><a class="text-link" href="https://github.com/pokujopo/pokuai/blob/main/docs/MCP_CLI.md">Read the detailed MCP CLI documentation ↗</a></p>
+    </section>
+
+  </main>
+  <footer class="footer">
+    <div class="shell footer-bottom">
+      <span>© 2026 PokuAI · Made by John Elius Ndunguru</span>
+      <span><a href="https://github.com/pokujopo/pokuai/blob/main/LICENSE">MIT License</a> · <a href="https://github.com/pokujopo/pokuai">Open source</a></span>
+    </div>
+  </footer>
+</body>
+</html>

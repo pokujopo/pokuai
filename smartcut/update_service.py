@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_MANIFEST_URL = "https://pokujopo.github.io/pokuai/releases/latest.json"
-USER_AGENT = "PokuAI-Updater/0.2.4"
+USER_AGENT = "PokuAI-Updater/0.2.5"
 MAX_MANIFEST_BYTES = 128 * 1024
 MAX_WHEEL_BYTES = 50 * 1024 * 1024
 
@@ -132,6 +132,11 @@ def _validate_manifest(payload: Any, manifest_url: str) -> dict[str, Any]:
         )
     if not wheel.path.lower().endswith(".whl"):
         raise ValueError("Release artifact must be a Python wheel (.whl).")
+    wheel_name = Path(wheel.path).name
+    if not wheel_name.startswith(f"pokuai_engine-{version}-"):
+        raise ValueError("Release wheel filename must match the manifest version.")
+    if wheel.username is not None or wheel.password is not None or wheel.fragment:
+        raise ValueError("Release wheel URL must not contain credentials or a fragment.")
     if not isinstance(sha256, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", sha256):
         raise ValueError("Manifest sha256 must contain exactly 64 hexadecimal characters.")
     notes = payload.get("release_notes", "")

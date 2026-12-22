@@ -1,5 +1,22 @@
 # Changelog
 
+## PokuAI CLI 0.2.5
+
+### Added
+
+- Added the local-first MCP server with STDIO and Streamable HTTP transports.
+- Added six MCP tools for capabilities, clip creation, job status, clip listing, video preview and job cancellation.
+- Added an MCP Apps HTML5 video player with portrait-safe sizing, app fullscreen requests and browser fullscreen fallback.
+- Added short-lived, manifest-verified preview tickets and byte-range MP4 streaming for local clips.
+- Added public feature documentation, MCP client setup instructions and ready-to-use prompt examples.
+
+### Improved
+
+- Aligned package, source-checkout and updater version reporting for the CLI release.
+- Strengthened update-manifest validation so the wheel filename must match the manifest version.
+- Updated CI and release workflows to run the complete pytest suite and dependency/syntax checks before publishing a wheel.
+
+
 Notable changes to PokuAI are recorded here. Desktop Workbench and Python CLI versions are tracked separately.
 
 ## PokuAI Workbench 0.1.4

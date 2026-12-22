@@ -130,3 +130,20 @@ Before any push:
 ## 8. Current release status
 
 Documentation describes the source and packaging workflow; it does not create a tag or publish a release. Confirm the repository's Releases page and Actions runs for the authoritative published status.
+
+
+## 9. Python CLI v0.2.5 release checklist
+
+The CLI release is independent of the Desktop Workbench version. For this release, keep `pyproject.toml`, `smartcut.__version__`, CLI source-checkout fallback and `smartcut/update_service.py` User-Agent aligned at `0.2.5`.
+
+1. Run the complete pytest suite, compile check, `pip check`, CLI help/version and MCP `serve --help`.
+2. Test STDIO and Streamable HTTP initialize/tool discovery. Confirm both transports expose the same six MCP tools.
+3. Test a real local source and, where available, a real YouTube source. Inspect the MP4, captions, FaceTrace framing and inline preview in supported clients.
+4. Verify update-manifest tests, the wheel filename/version check and the update-check CLI behavior.
+5. Build the wheel and inspect its `METADATA` version and license. Generate `SHA256SUMS.txt` from the exact wheel.
+6. Commit the intended source and documentation files to `main`. Do not stage `work/`, `outputs/`, `build/`, `dist/`, `engine-dist/`, `desktop/node_modules/`, `desktop/dist/`, Android build caches, backups, patch scripts or user media.
+7. Confirm CI succeeds on Windows and Ubuntu. Only then create and push the CLI tag `v0.2.5`.
+8. Confirm the release workflow publishes exactly one matching wheel and `SHA256SUMS.txt`.
+9. Confirm the Pages workflow publishes `releases/latest.json` with the same version, official wheel URL and SHA-256. Test `pokuai update-check` against the live manifest after Pages deployment.
+
+The updater uses HTTPS and validates the official release URL, the wheel filename/version and SHA-256 before installing. This is checksum verification, not a detached cryptographic signature. The CLI updater does not update the separate Workbench application.

@@ -6,7 +6,7 @@
 
 Developed by **John Elius Ndunguru** · From **ProgrammingTz**
 
-[Website](https://pokujopo.github.io/pokuai/) · [Installation](docs/INSTALLATION.md) · [Desktop Workbench Guide](docs/DESKTOP_WORKBENCH.md) · [CLI User Guide](docs/USER_GUIDE.md)
+[Website](https://pokuai.online/) · [Installation](docs/INSTALLATION.md) · [Desktop Workbench Guide](docs/DESKTOP_WORKBENCH.md) · [CLI User Guide](docs/USER_GUIDE.md)
 
 [![CI](https://github.com/pokujopo/pokuai/actions/workflows/ci.yml/badge.svg)](https://github.com/pokujopo/pokuai/actions/workflows/ci.yml)
 
@@ -124,6 +124,18 @@ pokuai smartcut "$env:USERPROFILE\Videos\source.mp4" `
 
 The CLI's first use downloads its selected Faster-Whisper model and reuses the local model cache afterwards. This differs from the Workbench 0.1.4 package, which bundles the Small model.
 
+## MCP integration
+
+PokuAI 0.2.5 exposes six MCP tools for capability discovery, clip creation, job status, clip listing, preview and cancellation. Both STDIO and Streamable HTTP transports are supported. Video processing stays on the machine running the PokuAI server by default.
+
+- [MCP setup, client configuration and troubleshooting](docs/MCP_CLI.md)
+- [MCP video preview and security](docs/MCP_VIDEO_PREVIEW.md)
+- [Ready-to-copy MCP prompts](docs/MCP_PROMPTS.md)
+- [PokuAI feature reference](docs/FEATURES.md)
+- [Website MCP guide](https://pokuai.online/mcp/)
+
+Start a direct local connection with `pokuai mcp serve --transport stdio`, or start a shared local endpoint with `pokuai mcp serve --transport streamable-http --host 127.0.0.1 --port 8765`.
+
 ## Documentation
 
 - [Installation guide — Desktop and CLI](docs/INSTALLATION.md)
@@ -131,6 +143,9 @@ The CLI's first use downloads its selected Faster-Whisper model and reuses the l
 - [CLI user guide](docs/USER_GUIDE.md)
 - [Configuration reference](docs/CONFIGURATION.md)
 - [Release process](docs/RELEASE_PROCESS.md)
+- [PokuAI features](docs/FEATURES.md)
+- [MCP setup guide](docs/MCP_CLI.md)
+- [MCP prompt library](docs/MCP_PROMPTS.md)
 - [Changelog](CHANGELOG.md)
 - [Architecture diagram](docs/assets/architecture.svg)
 - [Installation flow diagram](docs/assets/installation-flow.svg)

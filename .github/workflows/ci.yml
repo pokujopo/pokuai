@@ -43,7 +43,7 @@ jobs:
       - name: Install PokuAI
         run: |
           python -m pip install --upgrade pip
-          python -m pip install .
+          python -m pip install . pytest
 
       - name: Check Python syntax
         run: python -m compileall -q smartcut
@@ -51,8 +51,8 @@ jobs:
       - name: Check dependency consistency
         run: python -m pip check
 
-      - name: Run updater manifest tests
-        run: python -m unittest discover -s tests -v
+      - name: Run full pytest suite
+        run: python -m pytest -q
 
       - name: Check CLI branding with Windows legacy encoding
         if: runner.os == 'Windows'
@@ -64,6 +64,7 @@ jobs:
         run: |
           pokuai --version
           pokuai smartcut --help
+          pokuai mcp serve --help
 
       - name: Run PokuAI doctor
         run: pokuai doctor

@@ -58,7 +58,8 @@ def _version() -> str:
     try:
         return importlib.metadata.version("pokuai-engine")
     except importlib.metadata.PackageNotFoundError:
-        return "0.2.1 (source checkout)"
+        from . import __version__
+        return f"{__version__} (source checkout)"
 
 
 def _doctor() -> int:
@@ -107,6 +108,10 @@ def _doctor() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
+    # MCP STDIO uses stdout as a protocol stream: route before branding and update notices.
+    if args and args[0] == "mcp":
+        from .mcp_cli import main as mcp_main
+        return mcp_main(args[1:])
     _show_branding()
 
     # Explicit update commands bypass the automatic notifier to avoid duplicate checks.
